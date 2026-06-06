@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:kakao_flutter_sdk_share/kakao_flutter_sdk_share.dart' hide Link;
 import 'package:kakao_flutter_sdk_share/kakao_flutter_sdk_share.dart' as kakao;
 import 'package:share_plus/share_plus.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class SharingService {
   // 카카오 개발자 콘솔에서 발급받은 네이티브 앱 키
   static const String kakaoNativeAppKey = '5016b25fc9754eefe21695fefa908954'; 
-  static const String playStoreUrl = 'https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+  static const String playStoreUrl = 'https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   static void init() {
     KakaoSdk.init(nativeAppKey: kakaoNativeAppKey);
@@ -126,7 +126,7 @@ class SharingService {
           content: Content(
             title: title,
             description: description,
-            imageUrl: Uri.parse(imageUrl ?? 'https://raw.githubusercontent.com/seriessnap/fortune_alarm/main/assets/icon/share_banner.png'),
+            imageUrl: Uri.parse(imageUrl ?? 'https://raw.githubusercontent.com/seriessnap/sleeplab_alarm/main/assets/icon/share_banner.png'),
             link: kakao.Link(
               mobileWebUrl: Uri.parse(playStoreUrl),
               webUrl: Uri.parse(playStoreUrl),

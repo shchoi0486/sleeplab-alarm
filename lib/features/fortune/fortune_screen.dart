@@ -1,1157 +1,755 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import '../../providers/saju_provider.dart';
-import '../../providers/theme_provider.dart';
-import 'generic_fortune_screen.dart';
-import 'fortune_mission_screen.dart';
-import 'lucky_number_screen.dart';
-import 'saju/widgets/new_year_fortune_input_screen.dart';
-import 'saju/widgets/saju_profile_screen.dart';
-import 'saju/widgets/compatibility_input_screen.dart';
-import 'tojeong/tojeong_input_screen.dart';
-import 'dart:math';
 import 'package:intl/intl.dart';
-import 'package:fortune_alarm/services/cookie_service.dart';
-import '../../services/ad_service.dart';
-import '../../services/user_activity_service.dart';
-import '../../widgets/ad_banner_widget.dart';
-import 'mixins/fortune_access_mixin.dart';
 
-import '../mission_face/face_detection_mission_screen.dart';
+import '../../providers/theme_provider.dart';
+import '../../services/sleep_lab_service.dart';
 
-class FortuneScreen extends ConsumerStatefulWidget {
-  const FortuneScreen({super.key});
+class ReportScreen extends ConsumerStatefulWidget {
+  const ReportScreen({super.key});
 
   @override
-  ConsumerState<FortuneScreen> createState() => _FortuneScreenState();
+  ConsumerState<ReportScreen> createState() => _ReportScreenState();
 }
 
-class _FortuneScreenState extends ConsumerState<FortuneScreen> with FortuneAccessMixin {
-  Box? _fortuneBox;
-  final Set<String> _revealedChips = {}; // 공개된 칩 카테고리 저장
-  bool _isAdShowing = false; // 광고 표시 중 중복 클릭 방지
-  Color get primaryColor => ref.watch(themeProvider).primaryColor;
-  // _cookieService is also in mixin but private there, so we keep this one for local usage
-  final CookieService _localCookieService = CookieService();
+class _ReportScreenState extends ConsumerState<ReportScreen> with SingleTickerProviderStateMixin {
+  final SleepLabService _sleepLabService = SleepLabService();
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _initHive();
+    _tabController = TabController(length: 2, vsync: this);
   }
 
   @override
   void dispose() {
+    _tabController.dispose();
     super.dispose();
-  }
-
-  // Removed _loadRewardedAd, _showRewardedAd, _handleFortuneAccess as they are in mixin
-
-
-  Future<void> _initHive() async {
-    if (Hive.isBoxOpen('fortune')) {
-      _fortuneBox = Hive.box('fortune');
-    } else {
-      _fortuneBox = await Hive.openBox('fortune');
-    }
-    
-    if (_fortuneBox != null) {
-      final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
-      final savedDate = _fortuneBox!.get('revealedDate');
-      
-      if (savedDate != today) {
-        // 날짜가 지났으면 모든 일일 데이터 초기화
-        await _fortuneBox!.delete('revealedChips');
-        await _fortuneBox!.delete('dailyLuckIndices'); // 기존 indices도 삭제
-        await _fortuneBox!.put('revealedDate', today);
-      } else {
-        final savedChips = _fortuneBox!.get('revealedChips', defaultValue: <String>[]);
-        if (savedChips is List) {
-          _revealedChips.addAll(savedChips.cast<String>());
-        }
-      }
-    }
-    
-    if (mounted) setState(() {});
-  }
-
-  String _getZodiacAnimal(DateTime? birthDate) {
-    if (birthDate == null) return 'assets/icon/fortuni1_trans.webp';
-    final animals = ['🐭', '🐮', '🐯', '🐰', '🐲', '🐍', '🐴', '🐑', '🐵', '🐔', '🐶', '🐷'];
-    // Zodiac calculation formula: (Year - 4) % 12
-    final index = (birthDate.year - 4) % 12;
-    return animals[index];
-  }
-
-  Map<String, dynamic> _getDailyLuck(String seed, BuildContext context) {
-    final now = DateTime.now();
-    final l10n = AppLocalizations.of(context)!;
-    final today = DateFormat('yyyy-MM-dd').format(now);
-    
-    final colors = [
-      {'name': l10n.colorPurple, 'color': Colors.purple, 'bg': Colors.purple[100]},
-      {'name': l10n.colorBlue, 'color': Colors.blue, 'bg': Colors.blue[100]},
-      {'name': l10n.colorYellow, 'color': Colors.amber, 'bg': Colors.amber[100]},
-      {'name': l10n.colorRed, 'color': Colors.red, 'bg': Colors.red[100]},
-      {'name': l10n.colorGreen, 'color': Colors.green, 'bg': Colors.green[100]},
-      {'name': l10n.colorPink, 'color': Colors.pink, 'bg': Colors.pink[100]},
-      {'name': l10n.colorOrange, 'color': primaryColor, 'bg': primaryColor.withOpacity(0.1)},
-      {'name': l10n.colorWhite, 'color': Colors.grey, 'bg': Colors.grey[200]},
-      {'name': l10n.colorBlack, 'color': Colors.black, 'bg': Colors.grey[300]},
-    ];
-
-    final items = [
-      l10n.itemPerfume, l10n.itemHandkerchief, l10n.itemRing, l10n.itemWatch, 
-      l10n.itemGlasses, l10n.itemHat, l10n.itemBook, l10n.itemEarphones, 
-      l10n.itemMirror, l10n.itemPen, l10n.itemCoin, l10n.itemKey
-    ];
-    
-    final directions = [
-      l10n.dirEast, l10n.dirWest, l10n.dirSouth, l10n.dirNorth, 
-      l10n.dirNorthEast, l10n.dirSouthEast, l10n.dirNorthWest, l10n.dirSouthWest
-    ];
-
-    int colorIdx, itemIdx, dirIdx;
-
-    // 캐시 확인: 오늘 이미 생성된 행운 정보가 있으면 그것을 사용
-    // dailyLuckIndices와 revealedDate가 일치할 때만 캐시를 사용하도록 보강
-    final cachedLuck = _fortuneBox?.get('dailyLuckIndices');
-    final cachedDate = _fortuneBox?.get('revealedDate');
-
-    if (cachedLuck != null && cachedDate == today) {
-      colorIdx = cachedLuck['colorIdx'] ?? 0;
-      itemIdx = cachedLuck['itemIdx'] ?? 0;
-      dirIdx = cachedLuck['dirIdx'] ?? 0;
-    } else {
-      // 새로운 행운 정보 생성
-      // dateSeed는 당일 내내 동일
-      final dateSeed = now.year * 10000 + now.month * 100 + now.day;
-      // 처음 생성되는 시점의 seed(이름 등)를 기반으로 랜덤성 부여
-      final random = Random(dateSeed + seed.hashCode);
-      
-      colorIdx = random.nextInt(colors.length);
-      itemIdx = random.nextInt(items.length);
-      dirIdx = random.nextInt(directions.length);
-      
-      // 캐시에 즉시 저장하여 당일 내 다른 시점(이름 변경 등)에서도 동일 결과 유지
-      if (_fortuneBox != null) {
-        _fortuneBox!.put('dailyLuckIndices', {
-          'colorIdx': colorIdx,
-          'itemIdx': itemIdx,
-          'dirIdx': dirIdx,
-        });
-        _fortuneBox!.put('revealedDate', today);
-      }
-    }
-
-    return {
-      'color': colors[colorIdx % colors.length],
-      'item': items[itemIdx % items.length],
-      'direction': directions[dirIdx % directions.length],
-    };
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDarkMode ? const Color(0xFF121212) : Colors.white;
-    final cardColor = isDarkMode ? const Color(0xFF1C1C1E) : Colors.white;
-    final textColor = isDarkMode ? Colors.white : Colors.black87;
-    final subTextColor = isDarkMode ? Colors.grey[400] : Colors.grey;
-    final dividerColor = isDarkMode ? Colors.grey[800] : const Color(0xFFF2F4F6);
-
-    final sajuState = ref.watch(sajuProvider);
-
-    // 데이터 로딩 중일 때 로딩 화면 표시 (잘못된 UI 렌더링 방지)
-    if (sajuState.isLoading || _fortuneBox == null) {
-      return Scaffold(
-        backgroundColor: backgroundColor,
-        body: Center(
-          child: CircularProgressIndicator(
-            color: primaryColor,
-          ),
-        ),
-      );
-    }
-
-    final isNameMissing = sajuState.mainProfile == null || sajuState.mainProfile!.name.isEmpty;
-    final l10n = AppLocalizations.of(context)!;
-    
-    // 언어 변경 시에도 결과가 유지되도록 고정된 seed 사용
-    final seed = isNameMissing ? "GuestUser" : sajuState.mainProfile!.name;
-    final userName = isNameMissing ? l10n.enterName : sajuState.mainProfile!.name;
-    
-    final zodiacIcon = _getZodiacAnimal(sajuState.mainProfile?.birthDate);
-    final dailyLuck = _getDailyLuck(seed, context);
+    final themeState = ref.watch(themeProvider);
+    final isDark = themeState.themeMode == ThemeMode.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDarkMode ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: backgroundColor,
-        body: Container(
-          color: backgroundColor,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+        backgroundColor: isDark ? const Color(0xFF07111F) : const Color(0xFFF4F8FC),
+        body: SafeArea(
+          bottom: false,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Custom Header (Standardized)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: Text(
-                            "🔮",
-                            style: TextStyle(fontSize: 22, height: 1.0),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Text(
-                          l10n.fortune,
-                          style: TextStyle(
-                            color: textColor,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            height: 1.0,
-                            leadingDistribution: TextLeadingDistribution.even,
-                          ),
-                        ),
-                      ],
-                    ),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.fromLTRB(2, 4, 0, 4),
-                      constraints: const BoxConstraints(),
-                      icon: Icon(Icons.person_outline_rounded, color: textColor, size: 28),
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const SajuProfileScreen()),
-                        );
-                      },
-                    ),
-                  ],
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                child: Text(
+                  '통계',
+                  style: TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                    letterSpacing: -0.7,
+                  ),
                 ),
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Sub Header with Greeting and Quick Luck
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(4, 8, 4, 16), // 좌우 패딩을 20->4로 줄임 (부모 컨테이너가 16px 마진을 가짐)
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      HapticFeedback.selectionClick();
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(builder: (context) => const SajuProfileScreen()),
-                                      );
-                                    },
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          isNameMissing 
-                                            ? l10n.defaultFortuneGreeting
-                                            : l10n.greeting(userName),
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            fontWeight: FontWeight.bold,
-                                            color: textColor,
-                                            letterSpacing: -0.5,
-                                            height: 1.2,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        if (isNameMissing)
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                            decoration: BoxDecoration(
-                                              color: primaryColor.withOpacity(0.1),
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Icon(Icons.add_circle_outline_rounded, size: 14, color: primaryColor),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  l10n.registerProfile,
-                                                  style: TextStyle(
-                                                    fontSize: 13,
-                                                    color: primaryColor,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          )
-                                        else
-                                          Text(
-                                            l10n.welcomeFortune,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: subTextColor,
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                GestureDetector(
-                                  onTap: () {
-                                    HapticFeedback.selectionClick();
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(builder: (context) => const SajuProfileScreen()),
-                                    );
-                                  },
-                                  child: CircleAvatar(
-                                    radius: 30,
-                                    backgroundColor: isDarkMode ? Colors.grey[800] : Colors.grey[100],
-                                    child: zodiacIcon.startsWith('assets/') 
-                                      ? ClipOval(
-                                          child: Image.asset(
-                                            zodiacIcon,
-                                            fit: BoxFit.cover,
-                                            width: 60,
-                                            height: 60,
-                                            alignment: const Alignment(0, -0.5),
-                                          ),
-                                        )
-                                      : Text(zodiacIcon, style: const TextStyle(fontSize: 30)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                _buildQuickLuckChip(
-                                  "lucky_color",
-                                  l10n.luckyColor, 
-                                  dailyLuck['color']['name'] as String, 
-                                  dailyLuck['color']['color'] as Color, 
-                                  dailyLuck['color']['color'] as Color, 
-                                  isDarkMode
-                                ),
-                                const SizedBox(width: 8),
-                                _buildQuickLuckChip("lucky_item", l10n.luckyItem, dailyLuck['item'] as String, isDarkMode ? Colors.white70 : Colors.blueGrey, isDarkMode ? Colors.white : Colors.black87, isDarkMode),
-                                const SizedBox(width: 8),
-                                _buildQuickLuckChip("lucky_direction", l10n.luckyDirection, dailyLuck['direction'] as String, isDarkMode ? Colors.white70 : Colors.blueGrey, isDarkMode ? Colors.white : Colors.black87, isDarkMode),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      
-                      const SizedBox(height: 4),
-                  
-                  // 메인 추천 카드 (오늘의 운세)
-                  _buildFeaturedCard(isDarkMode),
-                  
-                  const SizedBox(height: 12),
-
-                  // 배너 광고 (카드 스타일)
-                  const AdBannerWidget(
-                    useCardStyle: true,
-                    margin: EdgeInsets.symmetric(horizontal: 4),
-                  ),
-                  
-                  const SizedBox(height: 12),
-                  
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      AppLocalizations.of(context)!.viewVariousFortunes,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: textColor,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 6),
-                  
-                  // 운세 그리드 메뉴
-                  _buildFortuneGrid(isDarkMode, textColor, subTextColor!),
-                  
-                  const SizedBox(height: 24),
-                  _buildExtraContent(textColor, subTextColor!),
-                  const SizedBox(height: 120),
+              TabBar(
+                controller: _tabController,
+                isScrollable: false,
+                labelColor: isDark ? Colors.white : Colors.black,
+                unselectedLabelColor: isDark ? Colors.white54 : Colors.black54,
+                indicatorColor: const Color(0xFFFFD60A),
+                indicatorWeight: 3,
+                tabs: const [
+                  Tab(text: '일별'),
+                  Tab(text: '주별/월별'),
                 ],
               ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-}
-
-  void _handleRevealChip(String category) {
-    if (_isAdShowing) return;
-    
-    setState(() {
-      _isAdShowing = true;
-    });
-
-    // 전면 광고 로드 및 표시
-    AdService.showInterstitialAd(
-      onAdDismissed: () {
-        if (mounted) {
-          setState(() {
-            _isAdShowing = false;
-            _revealedChips.add(category);
-            // 공개 상태 저장
-            if (_fortuneBox != null) {
-              _fortuneBox!.put('revealedChips', _revealedChips.toList());
-              _fortuneBox!.put('revealedDate', DateFormat('yyyy-MM-dd').format(DateTime.now()));
-            }
-          });
-          try {
-            HapticFeedback.mediumImpact();
-          } catch (_) {}
-        }
-      },
-    );
-  }
-
-  // 퀵 행운 칩 (색상, 아이템, 방향)
-  Widget _buildQuickLuckChip(String category, String label, String value, Color accentColor, Color textColor, bool isDarkMode) {
-    final isRevealed = _revealedChips.contains(category);
-    
-    return Expanded(
-      child: GestureDetector(
-        onTap: isRevealed ? null : () => _handleRevealChip(category),
-        child: SizedBox(
-          height: 85, // 고정 높이 추가로 렌더링 오류 방지
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 600),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              final rotate = Tween(begin: pi, end: 0.0).animate(animation);
-              return AnimatedBuilder(
-                animation: rotate,
-                child: child,
-                builder: (context, child) {
-                  final isBack = rotate.value > pi / 2;
-                  return Transform(
-                    transform: Matrix4.rotationY(rotate.value),
-                    alignment: Alignment.center,
-                    child: isBack 
-                      ? Transform(
-                          transform: Matrix4.rotationY(pi),
-                          alignment: Alignment.center,
-                          child: _buildQuickLuckChipBack(category, label, isDarkMode),
-                        )
-                      : child,
-                  );
-                },
-              );
-            },
-            child: isRevealed 
-              ? _buildQuickLuckChipFront(label, value, accentColor, textColor, isDarkMode)
-              : _buildQuickLuckChipBack(category, label, isDarkMode),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickLuckChipBack(String category, String label, bool isDarkMode) {
-    IconData icon;
-    Color iconColor;
-    
-    switch (category) {
-      case "lucky_color":
-        icon = Icons.palette_outlined;
-        iconColor = Colors.purpleAccent;
-        break;
-      case "lucky_item":
-        icon = Icons.auto_awesome_outlined;
-        iconColor = Colors.blueAccent;
-        break;
-      case "lucky_direction":
-        icon = Icons.explore_outlined;
-        iconColor = Colors.greenAccent;
-        break;
-      default:
-        icon = Icons.help_outline;
-        iconColor = Colors.grey;
-    }
-
-    return Container(
-      key: const ValueKey('back'),
-      width: double.infinity,
-      height: 85,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDarkMode ? Colors.white.withOpacity(0.1) : const Color(0xFFCBD5E1),
-          width: isDarkMode ? 1.0 : 0.5,
-        ),
-        gradient: LinearGradient(
-          colors: isDarkMode 
-            ? [const Color(0xFF1C1C1E), const Color(0xFF2C2C2E)]
-            : [Colors.white, const Color(0xFFF8FAFC)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.2 : 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: iconColor.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: isDarkMode ? Colors.white70 : Colors.black87,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Icon(
-            Icons.touch_app,
-            size: 10,
-            color: isDarkMode ? Colors.white24 : Colors.black12,
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  Widget _buildQuickLuckChipFront(String label, String value, Color accentColor, Color textColor, bool isDarkMode) {
-    return Container(
-      key: const ValueKey('front'),
-      width: double.infinity,
-      height: 85, // 고정 높이 추가
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-      decoration: BoxDecoration(
-        color: isDarkMode ? const Color(0xFF2C2C2E) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: accentColor.withOpacity(0.3),
-          width: isDarkMode ? 1.0 : 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: accentColor.withOpacity(0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: isDarkMode ? Colors.white54 : Colors.black45,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 메인 추천 카드 (오늘의 운세)
-  Widget _buildFeaturedCard(bool isDarkMode) {
-    final l10n = AppLocalizations.of(context)!;
-    
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      width: double.infinity,
-      height: 120,
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.mediumImpact();
-          UserActivityService.recordFortuneView();
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => const FortuneMissionScreen()),
-          );
-        },
-        child: _buildFeaturedCardFront(isDarkMode, l10n),
-      ),
-    );
-  }
-
-
-  Widget _buildFeaturedCardFront(bool isDarkMode, AppLocalizations l10n) {
-    return Container(
-      key: const ValueKey('featured_front'),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDarkMode ? Colors.white.withOpacity(0.12) : const Color(0xFFCBD5E1),
-          width: isDarkMode ? 1.0 : 0.5,
-        ),
-        gradient: LinearGradient(
-          colors: isDarkMode 
-            ? [const Color(0xFF1C1C1E), const Color(0xFF2C2C2E)]
-            : [Colors.white, const Color(0xFFF8FAFC)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: primaryColor.withOpacity(isDarkMode ? 0.15 : 0.08),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
                   children: [
-                    _buildSmallLuckTag("💰 ${l10n.wealthFortune}", isDarkMode, color: Colors.orange),
-                    const SizedBox(width: 4),
-                    _buildSmallLuckTag("🚀 ${l10n.successFortune}", isDarkMode, color: Colors.blue),
-                    const SizedBox(width: 4),
-                    _buildSmallLuckTag("❤️ ${l10n.loveFortune}", isDarkMode, color: Colors.pink),
+                    _buildDailyTab(isDark),
+                    _buildWeeklyMonthlyTab(isDark),
                   ],
-                ),
-                const Spacer(),
-                Text(
-                  l10n.todaysFortuneTitle,
-                  style: TextStyle(
-                    color: isDarkMode ? Colors.white : Colors.black87,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.8,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.fortuneCheckSubtitle,
-                  style: TextStyle(
-                    color: isDarkMode ? Colors.white54 : Colors.black45,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            right: 20,
-            bottom: 20,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: primaryColor.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.arrow_forward_ios, size: 14, color: primaryColor),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSmallLuckTag(String text, bool isDarkMode, {Color? color}) {
-    final tagColor = color ?? (isDarkMode ? Colors.white38 : Colors.black45);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: tagColor.withOpacity(isDarkMode ? 0.12 : 0.08),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: tagColor.withOpacity(isDarkMode ? 0.25 : 0.15),
-          width: isDarkMode ? 1.0 : 0.5,
-        ),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: isDarkMode ? tagColor.withOpacity(0.85) : tagColor.withOpacity(0.8),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _handleSpecificDateFortune(BuildContext context) async {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final backgroundColor = isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
-    DateTime tempDate = DateTime.now().add(const Duration(days: 1));
-
-    final DateTime? pickedDate = await showModalBottomSheet<DateTime>(
-      context: context,
-      backgroundColor: backgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Container(
-            height: 240,
-            padding: const EdgeInsets.only(top: 6.0),
-            child: Column(
-              children: [
-                Container(
-                  height: 50,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: isDarkMode ? Colors.white12 : Colors.black12,
-                        width: 0.5,
-                      ),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          AppLocalizations.of(context)!.cancel,
-                          style: TextStyle(
-                            color: isDarkMode ? Colors.grey[400] : Colors.grey[600],
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context, tempDate),
-                        child: Text(
-                          AppLocalizations.of(context)!.confirm,
-                          style: TextStyle(
-                            color: primaryColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: CupertinoTheme(
-                    data: CupertinoThemeData(
-                      brightness: isDarkMode ? Brightness.dark : Brightness.light,
-                    ),
-                    child: CupertinoDatePicker(
-                      mode: CupertinoDatePickerMode.date,
-                      initialDateTime: tempDate,
-                      minimumDate: DateTime.now(),
-                      maximumDate: DateTime.now().add(const Duration(days: 365)),
-                      itemExtent: 40,
-                      onDateTimeChanged: (DateTime newDate) {
-                        tempDate = newDate;
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-
-    if (pickedDate == null || !context.mounted) return;
-
-    final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
-    final dateStr = DateFormat.yMd(locale).format(pickedDate);
-    
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E1E) : Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text("📅", style: TextStyle(fontSize: 40)),
-            const SizedBox(height: 16),
-            Text(l10n.viewSpecificDateFortune, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            Text(l10n.fortuneDateConfirm(dateStr), textAlign: TextAlign.center),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryColor,
-                  foregroundColor: primaryColor.computeLuminance() > 0.5 ? Colors.black : Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: Text(l10n.confirm, style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => FortuneMissionScreen(targetDate: pickedDate)),
-      );
-    }
-  }
-
-  Widget _buildFortuneGrid(bool isDarkMode, Color textColor, Color subTextColor) {
-    final l10n = AppLocalizations.of(context)!;
-    final gridItems = [
-      {
-        'title': l10n.luckyNumber,
-        'subtitle': l10n.luckyNumberRecommendation,
-        'icon': '🎰',
-        'colors': [const Color(0xFFFDC830), const Color(0xFFF37335)],
-        'target': 'luckyNumber'
-      },
-      {
-        'title': l10n.specificDateFortune,
-        'subtitle': l10n.specialDayFortune,
-        'icon': '📅',
-        'colors': [const Color(0xFF00C6FF), const Color(0xFF0072FF)],
-        'target': 'specific_date'
-      },
-      {
-        'title': l10n.newYearFortune,
-        'subtitle': l10n.totalFortune2026,
-        'icon': '🐴',
-        'colors': [const Color(0xFFFF416C), const Color(0xFFFF4B2B)],
-        'target': 'saju'
-      },
-      {
-        'title': l10n.traditionalFortune,
-        'subtitle': l10n.traditionalSaju,
-        'icon': '📜',
-        'colors': [const Color(0xFF11998e), const Color(0xFF38ef7d)],
-        'target': 'tojeong'
-      },
-      {
-        'title': l10n.faceReading,
-        'subtitle': l10n.faceFate,
-        'icon': '🧿',
-        'colors': [const Color(0xFF8E2DE2), const Color(0xFF4A00E0)],
-        'target': 'face'
-      },
-      {
-        'title': l10n.compatibility,
-        'subtitle': l10n.relationshipHarmony,
-        'icon': '💖',
-        'colors': [const Color(0xFFFF5F6D), const Color(0xFFFFC371)],
-        'target': 'compatibility'
-      },
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: GridView.builder(
-        padding: EdgeInsets.zero,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 3,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 1.35, // 1.25 -> 1.35로 증대하여 높이 축소
-        ),
-        itemCount: gridItems.length,
-        itemBuilder: (context, index) {
-          final item = gridItems[index];
-          final colors = item['colors'] as List<Color>;
-          
-          return Container(
-            decoration: BoxDecoration(
-              color: isDarkMode ? const Color(0xFF1C1C1E) : Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDarkMode ? Colors.white.withOpacity(0.12) : const Color(0xFFCBD5E1),
-                width: isDarkMode ? 1.0 : 0.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(isDarkMode ? 0.15 : 0.02),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  UserActivityService.recordFortuneView();
-                  
-                  if (item['target'] == 'specific_date') {
-                    _handleSpecificDateFortune(context);
-                  } else if (item['target'] == 'luckyNumber') {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const LuckyNumberScreen()));
-                  } else if (item['target'] == 'saju') {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const NewYearFortuneInputScreen()));
-                  } else if (item['target'] == 'tojeong') {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const TojeongInputScreen()));
-                  } else if (item['target'] == 'face') {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const FaceDetectionMissionScreen()));
-                  } else if (item['target'] == 'compatibility') {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const CompatibilityInputScreen()));
-                  } else {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => GenericFortuneScreen(title: item['title'] as String)));
-                  }
-                },
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2), // 4에서 2로 축소
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 34, // 40에서 34로 축소
-                        height: 34, // 40에서 34로 축소
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: colors,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(8), // 10에서 8로 조정
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors[0].withOpacity(0.2),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text(
-                            item['icon'] as String,
-                            style: const TextStyle(fontSize: 18), // 22에서 18로 축소
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 3), // 4 -> 3 축소
-                      Text(
-                        item['title'] as String,
-                        textAlign: TextAlign.center,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11, // 12에서 11로 소폭 축소
-                          fontWeight: FontWeight.bold,
-                          color: textColor,
-                          letterSpacing: -0.5,
-                          height: 1.0, // 줄 간격 최소화
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildExtraContent(Color textColor, Color subTextColor) {
-    final l10n = AppLocalizations.of(context)!;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: 20,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [primaryColor.withOpacity(0.7), primaryColor],
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                l10n.preparationForTomorrow,
-                style: TextStyle(
-                  color: subTextColor,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.5,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            l10n.howToMeetMoreLuck,
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: textColor,
-              letterSpacing: -0.8,
-            ),
-          ),
-          const SizedBox(height: 18),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildListItem(String emoji, String title, String subtitle, Color textColor, Color subTextColor) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final bgColor = isDarkMode ? const Color(0xFF1E1E1E) : Colors.white;
+  Widget _buildDailyTab(bool isDark) {
+    return FutureBuilder<SleepReportData>(
+      future: _sleepLabService.getLatestReport(),
+      builder: (context, snapshot) {
+        final report = snapshot.data;
+        if (report != null && report.totalMinutes < 10) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.bedtime_off_rounded, size: 64, color: isDark ? Colors.white38 : Colors.black38),
+                  const SizedBox(height: 16),
+                  Text(
+                    '수면 데이터가 부족합니다.',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '최소 10분 이상 수면(녹음)을 진행해야\n정확한 분석 리포트가 생성됩니다.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 14, color: isDark ? Colors.white54 : Colors.black54),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        
+        final summary = report == null ? null : _buildSummary(report);
+        final fortune = _fortuneCards[DateTime.now().day % _fortuneCards.length];
+        
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+          children: [
+            if (summary == null)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else ...[
+              _ReportHeroCard(summary: summary, isDark: isDark),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: _MetricCard(
+                      label: '코골이 감지',
+                      value: '${summary.snoreCount}회',
+                      caption: '실제 녹음 분석',
+                      isDark: isDark,
+                      accent: const Color(0xFF38BDF8),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _MetricCard(
+                      label: '깊은 잠 효율',
+                      value: '+${summary.deepSleepBoost}%',
+                      caption: '선택 테마 반영',
+                      isDark: isDark,
+                      accent: const Color(0xFF5EEAD4),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _SectionTitle(
+                title: '수면 단계',
+                subtitle: '마이크 DB 및 TFLite 추론 기반의 수면 단계 분석입니다.',
+                isDark: isDark,
+              ),
+              const SizedBox(height: 12),
+              _SleepStagesCard(summary: summary, isDark: isDark),
+              const SizedBox(height: 24),
+              _SectionTitle(
+                title: '소리 분석',
+                subtitle: '실제 마이크를 통해 측정된 소음 및 코골이 데이터입니다.',
+                isDark: isDark,
+              ),
+              const SizedBox(height: 12),
+              _NoiseAnalysisCard(summary: summary, isDark: isDark),
+            ],
+            const SizedBox(height: 24),
+            _SectionTitle(
+              title: '오늘의 운세',
+              subtitle: '리포트 확인을 보상처럼 느끼게 만드는 유지 장치로 하단에 배치했습니다.',
+              isDark: isDark,
+            ),
+            const SizedBox(height: 12),
+            _FortuneRewardCard(
+              fortune: fortune,
+              isDark: isDark,
+              onTap: () => _showFortuneDialog(context, fortune, isDark),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
+  Widget _buildWeeklyMonthlyTab(bool isDark) {
+    return FutureBuilder<List<SleepReportData>>(
+      future: _sleepLabService.getReportHistory(),
+      builder: (context, snapshot) {
+        final history = snapshot.data ?? [];
+        if (history.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.bar_chart_rounded, size: 64, color: isDark ? Colors.white38 : Colors.black38),
+                const SizedBox(height: 16),
+                Text(
+                  '주별/월별 통계',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: isDark ? Colors.white : Colors.black),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '수면 데이터가 일주일 이상 쌓이면\n주별/월별 추이를 확인할 수 있습니다.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: isDark ? Colors.white54 : Colors.black54),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // 히스토리가 있을 경우 목록으로 표시
+        return ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: history.length,
+          itemBuilder: (context, index) {
+            final report = history[history.length - 1 - index]; // 최신순
+            final dateStr = DateFormat('MM/dd (E)', 'ko').format(report.startedAt);
+            return Card(
+              color: isDark ? const Color(0xFF1E293B) : Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: ListTile(
+                title: Text(
+                  dateStr,
+                  style: TextStyle(
+                    color: isDark ? Colors.white : Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                subtitle: Text(
+                  '수면 점수: ${report.sleepScore}점 / 코골이: ${report.snoreCount}회',
+                  style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
+                ),
+                trailing: Text(
+                  '${report.sleepDuration.inHours}h ${report.sleepDuration.inMinutes % 60}m',
+                  style: TextStyle(
+                    color: isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0F172A),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  _ReportSummary _buildSummary(SleepReportData report) {
+    return _ReportSummary(
+      sleepDuration: report.sleepDuration,
+      snoreCount: report.snoreCount,
+      deepSleepBoost: report.deepSleepBoost,
+      sleepScore: report.sleepScore,
+      themeName: report.themeName,
+      ambienceLabel: report.ambienceLabel,
+      lightMinutes: report.lightMinutes,
+      deepMinutes: report.deepMinutes,
+      remMinutes: report.remMinutes,
+      awakeMinutes: report.awakeMinutes,
+      modelSnoreConfidence: report.modelSnoreConfidence,
+    );
+  }
+
+  Future<void> _showFortuneDialog(
+    BuildContext context,
+    _FortuneReward fortune,
+    bool isDark,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF10192B) : Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+          contentPadding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+          title: Text(
+            fortune.title,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: isDark ? Colors.white : const Color(0xFF0F172A),
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                fortune.message,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.6,
+                  color: isDark ? Colors.white70 : const Color(0xFF475569),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white10 : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Text(
+                  '행운 포인트: ${fortune.highlight}',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF5EEAD4),
+                  foregroundColor: const Color(0xFF042F2E),
+                  minimumSize: const Size.fromHeight(50),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                ),
+                child: const Text(
+                  '개운하게 하루 시작하기',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ReportHeroCard extends StatelessWidget {
+  const _ReportHeroCard({
+    required this.summary,
+    required this.isDark,
+  });
+
+  final _ReportSummary summary;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final stageItems = _stageItemsFor(summary);
     return Container(
-      margin: const EdgeInsets.only(bottom: 14.0),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: isDarkMode ? Colors.white.withOpacity(0.12) : const Color(0xFFCBD5E1),
-          width: isDarkMode ? 1.0 : 0.5,
+        borderRadius: BorderRadius.circular(30),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF0B2942), Color(0xFF164E63)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(isDarkMode ? 0.2 : 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: Colors.black.withOpacity(0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 16),
           ),
         ],
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            UserActivityService.recordFortuneView();
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => GenericFortuneScreen(title: title)),
-            );
-          },
-          borderRadius: BorderRadius.circular(22),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: isDarkMode ? Colors.grey[800]!.withOpacity(0.5) : Colors.grey[50],
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(emoji, style: const TextStyle(fontSize: 24)),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: textColor,
-                        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: const Text(
+              '아침 요약 리포트',
+              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '총 수면 시간',
+                      style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _formatDuration(summary.sleepDuration),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 36,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.2,
                       ),
-                      const SizedBox(height: 2),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 94,
+                height: 94,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white24),
+                ),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('점수', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                      const SizedBox(height: 4),
                       Text(
-                        subtitle,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: subTextColor,
+                        '${summary.sleepScore}',
+                        style: const TextStyle(
+                          color: Color(0xFF5EEAD4),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 30,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right,
-                  color: subTextColor.withOpacity(0.5),
-                  size: 20,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            '어젯밤 코골이 ${summary.snoreCount}회 감지, TFLite 신뢰도 ${(summary.modelSnoreConfidence * 100).toStringAsFixed(0)}%, ${summary.themeName} 테마로 깊은 잠 효율이 ${summary.deepSleepBoost}% 상승했습니다.',
+            style: const TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes % 60;
+    return '$hours시간 ${minutes.toString().padLeft(2, '0')}분';
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  const _MetricCard({
+    required this.label,
+    required this.value,
+    required this.caption,
+    required this.isDark,
+    required this.accent,
+  });
+
+  final String label;
+  final String value;
+  final String caption;
+  final bool isDark;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: isDark ? Colors.white70 : const Color(0xFF64748B),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: TextStyle(
+              color: accent,
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            caption,
+            style: TextStyle(
+              color: isDark ? Colors.white54 : const Color(0xFF94A3B8),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SleepStagesCard extends StatelessWidget {
+  const _SleepStagesCard({
+    required this.summary,
+    required this.isDark,
+  });
+
+  final _ReportSummary summary;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final stageItems = _stageItemsFor(summary);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: stageItems
+                .map(
+                  (item) => Expanded(
+                    flex: item.ratio,
+                    child: Container(
+                      height: 14,
+                      margin: const EdgeInsets.only(right: 4),
+                      decoration: BoxDecoration(
+                        color: item.color,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 16),
+          ...stageItems.map(
+            (item) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(color: item.color, shape: BoxShape.circle),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      style: TextStyle(
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    item.duration,
+                    style: TextStyle(
+                      color: isDark ? Colors.white70 : const Color(0xFF475569),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            '선택 테마: ${summary.themeName} · 현재 분류: ${summary.ambienceLabel}',
+            style: TextStyle(
+              color: isDark ? Colors.white54 : const Color(0xFF64748B),
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NoiseAnalysisCard extends StatelessWidget {
+  const _NoiseAnalysisCard({
+    required this.summary,
+    required this.isDark,
+  });
+
+  final _ReportSummary summary;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final noiseBars = _noiseBarsFor(summary);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: noiseBars
+            .map(
+              (bar) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 58,
+                      child: Text(
+                        bar.label,
+                        style: TextStyle(
+                          color: isDark ? Colors.white70 : const Color(0xFF475569),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          minHeight: 12,
+                          value: bar.value,
+                          backgroundColor: isDark ? Colors.white10 : const Color(0xFFE2E8F0),
+                          valueColor: AlwaysStoppedAnimation<Color>(bar.color),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '${(bar.value * 100).round()}%',
+                      style: TextStyle(
+                        color: isDark ? Colors.white : const Color(0xFF0F172A),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+            .toList(),
+      ),
+    );
+  }
+}
+
+class _FortuneRewardCard extends StatelessWidget {
+  const _FortuneRewardCard({
+    required this.fortune,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final _FortuneReward fortune;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF1D4ED8), Color(0xFF7C3AED), Color(0xFF0EA5E9)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(26),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.16),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    '리포트 확인 리워드',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  fortune.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  fortune.message,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '푹 자고 일어난 당신을 위한 오늘의 행운 확인하기',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.92),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.auto_awesome_rounded, color: Colors.white),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1161,3 +759,199 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen> with FortuneAcces
     );
   }
 }
+
+class _ReportNoteCard extends StatelessWidget {
+  const _ReportNoteCard({
+    required this.isDark,
+  });
+
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF0F172A) : Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: isDark ? Colors.white10 : const Color(0xFFE2E8F0)),
+      ),
+      child: Text(
+        '분석 탭 상단은 늘 수면 리포트를 우선으로 두고, 운세는 하단 보상형 카드로만 노출해 SleepLab의 전문성을 유지하도록 정리했습니다.',
+        style: TextStyle(
+          fontSize: 13,
+          height: 1.6,
+          color: isDark ? Colors.white70 : const Color(0xFF475569),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({
+    required this.title,
+    required this.subtitle,
+    required this.isDark,
+  });
+
+  final String title;
+  final String subtitle;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: isDark ? Colors.white : const Color(0xFF0F172A),
+            letterSpacing: -0.6,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          subtitle,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.5,
+            color: isDark ? Colors.white70 : const Color(0xFF64748B),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportSummary {
+  const _ReportSummary({
+    required this.sleepDuration,
+    required this.snoreCount,
+    required this.deepSleepBoost,
+    required this.sleepScore,
+    required this.themeName,
+    required this.ambienceLabel,
+    required this.lightMinutes,
+    required this.deepMinutes,
+    required this.remMinutes,
+    required this.awakeMinutes,
+    required this.modelSnoreConfidence,
+  });
+
+  final Duration sleepDuration;
+  final int snoreCount;
+  final int deepSleepBoost;
+  final int sleepScore;
+  final String themeName;
+  final String ambienceLabel;
+  final int lightMinutes;
+  final int deepMinutes;
+  final int remMinutes;
+  final int awakeMinutes;
+  final double modelSnoreConfidence;
+}
+
+class _SleepStageItem {
+  const _SleepStageItem({
+    required this.label,
+    required this.duration,
+    required this.ratio,
+    required this.color,
+  });
+
+  final String label;
+  final String duration;
+  final int ratio;
+  final Color color;
+}
+
+class _NoiseBar {
+  const _NoiseBar({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final double value;
+  final Color color;
+}
+
+class _FortuneReward {
+  const _FortuneReward({
+    required this.title,
+    required this.message,
+    required this.highlight,
+  });
+
+  final String title;
+  final String message;
+  final String highlight;
+}
+
+List<_SleepStageItem> _stageItemsFor(_ReportSummary summary) {
+  return [
+    _SleepStageItem(
+      label: '얕은 잠',
+      duration: _formatMinutes(summary.lightMinutes),
+      ratio: summary.lightMinutes.clamp(1, 400),
+      color: const Color(0xFF38BDF8),
+    ),
+    _SleepStageItem(
+      label: '깊은 잠',
+      duration: _formatMinutes(summary.deepMinutes),
+      ratio: summary.deepMinutes.clamp(1, 400),
+      color: const Color(0xFF1D4ED8),
+    ),
+    _SleepStageItem(
+      label: 'REM',
+      duration: _formatMinutes(summary.remMinutes),
+      ratio: summary.remMinutes.clamp(1, 400),
+      color: const Color(0xFF8B5CF6),
+    ),
+    _SleepStageItem(
+      label: '뒤척임',
+      duration: _formatMinutes(summary.awakeMinutes),
+      ratio: summary.awakeMinutes.clamp(1, 400),
+      color: const Color(0xFFF97316),
+    ),
+  ];
+}
+
+List<_NoiseBar> _noiseBarsFor(_ReportSummary summary) {
+  final base = (summary.snoreCount / 20).clamp(0.15, 0.92).toDouble();
+  return [
+    _NoiseBar(label: '23시', value: (base * 0.42).clamp(0.1, 0.95), color: const Color(0xFF38BDF8)),
+    _NoiseBar(label: '01시', value: (base * 0.72).clamp(0.1, 0.95), color: const Color(0xFF0EA5E9)),
+    _NoiseBar(label: '03시', value: (base * 1.05).clamp(0.1, 0.95), color: const Color(0xFFF59E0B)),
+    _NoiseBar(label: '05시', value: (base * 0.58).clamp(0.1, 0.95), color: const Color(0xFF5EEAD4)),
+  ];
+}
+
+String _formatMinutes(int minutes) {
+  final hours = minutes ~/ 60;
+  final remain = minutes % 60;
+  return '$hours시간 ${remain.toString().padLeft(2, '0')}분';
+}
+
+const List<_FortuneReward> _fortuneCards = [
+  _FortuneReward(
+    title: '오늘의 행운 흐름',
+    message: '가볍게 시작한 대화가 좋은 제안으로 이어질 수 있습니다. 오전 일정에서 먼저 손을 내밀어 보세요.',
+    highlight: '오전 10시 이전의 연락',
+  ),
+  _FortuneReward(
+    title: '개운한 하루 운세',
+    message: '평소 미뤘던 일을 하나만 정리해도 흐름이 빨라집니다. 작은 정리가 오후 집중력을 올려줍니다.',
+    highlight: '책상 한 칸 비우기',
+  ),
+  _FortuneReward(
+    title: '집중력 상승 운세',
+    message: '오늘은 판단이 빠른 날입니다. 단, 동시에 여러 결정을 내리기보다 하나씩 끊어가면 더 유리합니다.',
+    highlight: '한 번에 한 가지 결정',
+  ),
+];

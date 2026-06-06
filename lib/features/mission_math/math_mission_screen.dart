@@ -9,12 +9,12 @@ import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import 'package:vibration/vibration.dart';
 import 'package:collection/collection.dart'; // for firstWhereOrNull
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../../services/alarm_scheduler_service.dart';
 import '../../services/notification_service.dart';
 import '../../data/models/math_difficulty.dart';
 import '../../data/models/alarm_model.dart';
-import 'package:fortune_alarm/providers/alarm_list_provider.dart';
+import 'package:sleeplab_alarm/providers/alarm_list_provider.dart';
 import '../../core/constants/positive_messages.dart';
 import '../mission/widgets/mission_success_overlay.dart';
 import '../../widgets/video_background_widget.dart';

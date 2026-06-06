@@ -9,7 +9,7 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
-  String get appTitle => 'Fortune Alarm';
+  String get appTitle => 'SleepLab Alarm';
 
   @override
   String get morningGreeting =>
@@ -1305,7 +1305,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      '\'Fortune Alarm\' को आजमाएं! हर सुबह अपने दैनिक भाग्य के साथ ताज़गी से उठें। https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+      '\'SleepLab Alarm\' को आजमाएं! हर सुबह अपने दैनिक भाग्य के साथ ताज़गी से उठें। https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   @override
   String get locationPermissionRequiredWeather =>

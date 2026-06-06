@@ -15,7 +15,7 @@ import '../../data/models/alarm_model.dart';
 import '../../services/alarm_scheduler_service.dart';
 import '../../services/notification_service.dart';
 import '../../providers/alarm_list_provider.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../../services/sharing_service.dart';
 import '../../core/utils/image_helper.dart';
 import '../../services/user_activity_service.dart';

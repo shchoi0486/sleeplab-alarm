@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class GenericFortuneScreen extends StatelessWidget {
   final String title;

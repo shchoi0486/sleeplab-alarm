@@ -1,5 +1,5 @@
 import 'dart:math';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class TarotCard {
   final int id;

@@ -9,7 +9,7 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
-  String get appTitle => 'Fortune Alarm';
+  String get appTitle => 'SleepLab Alarm';
 
   @override
   String get morningGreeting => 'おはようございます！素敵な一日を始めましょう。';
@@ -1240,7 +1240,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      '幸運のアラーム \'Fortune Alarm\' を使ってみてください！毎朝, 運勢と一緒に爽やかに起きられます。 https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+      '幸運のアラーム \'SleepLab Alarm\' を使ってみてください！毎朝, 運勢と一緒に爽やかに起きられます。 https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   @override
   String get locationPermissionRequiredWeather => '天気情報を取得するには位置情報の権限が必要です。';

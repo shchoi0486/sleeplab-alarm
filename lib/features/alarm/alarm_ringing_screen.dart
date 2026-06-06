@@ -32,16 +32,17 @@ import '../mission_tap_sprint/tap_sprint_mission_screen.dart';
 import '../mission_left_right/left_right_mission_screen.dart';
 import '../mission_walk/walk_mission_screen.dart';
 import '../mission_face/face_detection_mission_screen.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../../widgets/video_background_widget.dart';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 
-import 'package:fortune_alarm/widgets/ad_widgets.dart'; // 광고 위젯 임포트
-import 'package:fortune_alarm/services/ad_service.dart'; // 광고 서비스 임포트
+import 'package:sleeplab_alarm/widgets/ad_widgets.dart'; // 광고 위젯 임포트
+import 'package:sleeplab_alarm/services/ad_service.dart'; // 광고 서비스 임포트
 
 import '../../providers/bottom_nav_provider.dart';
+import '../../services/sleep_lab_service.dart';
 import 'wake_up_summary_screen.dart';
 
 class AlarmRingingScreen extends ConsumerStatefulWidget {
@@ -73,10 +74,12 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Wi
   
   bool _isMissionCompleted = false;
 
-  void _closeToMain({bool showAdAfterClose = false}) {
+  Future<void> _closeToMain({bool showAdAfterClose = false}) async {
     // [수정] 내비게이션 바/상단 바 복구 (SystemUiMode.manual 사용)
     // immersiveSticky 상태를 해제하고 명시적으로 상단/하단 바를 보여줍니다.
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: SystemUiOverlay.values);
+
+    await SleepLabService().recordWakeReport();
 
     // 메인 화면으로 이동 시 알람 탭(0번)으로 설정
     ref.read(bottomNavProvider.notifier).state = 0;
@@ -153,7 +156,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Wi
           notificationTitle: l10n.appTitle,
           notificationText: l10n.notificationRingingBody,
           notificationIcon: NotificationIcon(
-            metaDataName: 'com.seriessnap.fortunealarm.notification_icon',
+            metaDataName: 'com.seriessnap.SleepLabAlarm.notification_icon',
             backgroundColor: const Color(0xFF5C6BC0),
           ),
           callback: startCallback,
@@ -169,7 +172,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Wi
 
   void _startVolumeEnforcement() {
     if (Platform.isAndroid) {
-      const channel = MethodChannel('com.seriessnap.fortunealarm/foreground');
+      const channel = MethodChannel('com.seriessnap.SleepLabAlarm/foreground');
       _volumeEnforcementTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
         if (!mounted || _isMissionCompleted) {
           timer.cancel();
@@ -858,7 +861,7 @@ class _AlarmRingingScreenState extends ConsumerState<AlarmRingingScreen> with Wi
                   child: Column(
                     children: [
                       Text(
-                        "FORTUNE ALARM",
+                        "SleepLab Alarm",
                         style: TextStyle(
                           fontSize: 24,
                           color: Colors.white.withOpacity(0.9),

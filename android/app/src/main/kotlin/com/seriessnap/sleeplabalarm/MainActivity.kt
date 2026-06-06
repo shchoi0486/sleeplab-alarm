@@ -1,4 +1,4 @@
-package com.seriessnap.fortunealarm
+package com.seriessnap.sleeplabalarm
 
 import android.os.Build
 import android.os.Bundle
@@ -18,7 +18,7 @@ import androidx.activity.enableEdgeToEdge // [추가]
 import androidx.core.view.WindowCompat 
 
 class MainActivity: FlutterFragmentActivity() {
-    private val CHANNEL = "com.seriessnap.fortunealarm/foreground"
+    private val CHANNEL = "com.seriessnap.sleeplabalarm/foreground"
     private var methodChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:intl/intl.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'tojeong_monthly_data.dart';
 
 class TojeongContent {

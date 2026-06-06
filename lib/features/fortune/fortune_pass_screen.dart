@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 import '../../services/ad_service.dart';
@@ -337,7 +336,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
               ],
             ),
             Text(
-              l10n.fortunePassTimeSaleTitle,
+              'SleepLab Premium 타임세일',
               style: const TextStyle(color: Colors.black87, fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -356,7 +355,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                       style: TextStyle(color: Color(0xFFF97316), fontSize: 60, fontWeight: FontWeight.w900),
                     ),
                     Text(
-                      l10n.fortunePassOffLabel(50).split(" ").last,
+                      '즉시 잠금 해제',
                       style: const TextStyle(color: Color(0xFFF97316), fontSize: 24, fontWeight: FontWeight.bold),
                     ),
                   ],
@@ -365,16 +364,16 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
             ),
             const SizedBox(height: 16),
             Text(
-              l10n.fortunePassTimeSalePriceOriginal("58,800"),
+              '정가 ₩58,800',
               style: const TextStyle(color: Colors.grey, fontSize: 14, decoration: TextDecoration.lineThrough),
             ),
             Text(
-              l10n.fortunePassTimeSalePriceDiscount("29,400"),
+              '₩29,400',
               style: const TextStyle(color: Color(0xFFF97316), fontSize: 32, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.fortunePassTimeSaleBadge,
+              '연간 플랜 50% 한정 혜택',
               style: const TextStyle(color: Color(0xFFF97316), fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 24),
@@ -393,7 +392,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                   elevation: 0,
                 ),
                 child: Text(
-                  l10n.fortunePassTimeSaleButton,
+                  '혜택 시작하기',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -401,7 +400,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
             TextButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(
-                l10n.fortunePassTimeSaleCancel,
+                '다음에 볼게요',
                 style: const TextStyle(color: Colors.grey),
               ),
             ),
@@ -416,7 +415,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
     _cookieService.startDiscountTimer(const Duration(minutes: 3));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.fortunePassTimeSaleStartMessage),
+        content: const Text('3분 동안 SleepLab Premium 할인 가격이 적용됩니다.'),
         backgroundColor: Colors.redAccent,
       ),
     );
@@ -439,7 +438,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
         appBar: AppBar(
           backgroundColor: backgroundColor,
           elevation: 0,
-          title: Text(l10n.fortunePassTitle, style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
+          title: Text('SleepLab Premium', style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
           iconTheme: IconThemeData(color: textColor),
           bottom: TabBar(
             controller: _tabController,
@@ -447,8 +446,8 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
             labelColor: isDark ? Colors.white : const Color(0xFFF97316),
             unselectedLabelColor: isDark ? Colors.grey : Colors.grey[400],
             tabs: [
-              Tab(text: l10n.fortunePassTabFree),
-              Tab(text: l10n.fortunePassTabPremium),
+              const Tab(text: '무료 해제'),
+              const Tab(text: '프리미엄'),
             ],
           ),
         ),
@@ -476,7 +475,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
           _buildCurrentPassCard(isDark, cardColor, borderColor, textColor, subTextColor),
           const SizedBox(height: 20),
           Text(
-            l10n.fortunePassFreeChargeTitle,
+            '광고를 보고 프리미엄 테마를 하루 동안 열 수 있습니다.',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: textColor),
             textAlign: TextAlign.center,
           ),
@@ -484,7 +483,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
           ElevatedButton.icon(
             onPressed: _showRewardedAd,
             icon: const Icon(Icons.play_circle_filled),
-            label: Text(l10n.fortunePassFreeChargeButton),
+            label: const Text('광고 보고 하루 잠금 해제'),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: Colors.amber,
@@ -524,12 +523,12 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          _hasActiveSubscription ? l10n.fortunePassActivePlan : l10n.fortunePassNoSubscription,
+                          _hasActiveSubscription ? '현재 SleepLab Premium 이용 중' : '현재 활성 구독 없음',
                           style: TextStyle(fontWeight: FontWeight.bold, color: subTextColor),
                         ),
                         TextButton(
                           onPressed: _isStoreAvailable ? _restorePurchases : null,
-                          child: Text(l10n.fortunePassRestore, style: const TextStyle(color: Color(0xFFF97316))),
+                          child: const Text('구매 복원', style: TextStyle(color: Color(0xFFF97316))),
                         ),
                       ],
                     ),
@@ -537,9 +536,9 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                   const SizedBox(height: 16),
                 ],
                 _buildSubscriptionCard(
-                  title: l10n.fortunePassMonth1Title,
+                  title: '1개월',
                   productId: 'fortune_pass_monthly',
-                  description: l10n.fortunePassMonth1Desc,
+                  description: '모든 수면 테마, 효과음, 프리미엄 사운드 전체 해제',
                   isDark: isDark,
                   cardColor: cardColor,
                   borderColor: borderColor,
@@ -547,9 +546,9 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                   subTextColor: subTextColor,
                 ),
                 _buildSubscriptionCard(
-                  title: l10n.fortunePassMonth6Title,
+                  title: '6개월',
                   productId: 'fortune_pass_6months',
-                  description: l10n.fortunePassMonth6Desc,
+                  description: '수면 사운드를 장기적으로 사용하는 사용자에게 적합한 플랜',
                   isDark: isDark,
                   cardColor: cardColor,
                   borderColor: borderColor,
@@ -557,9 +556,9 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                   subTextColor: subTextColor,
                 ),
                 _buildSubscriptionCard(
-                  title: l10n.fortunePassYear1Title,
+                  title: '1년',
                   productId: 'fortune_pass_yearly',
-                  description: l10n.fortunePassYear1Desc,
+                  description: '신규 추가 테마까지 포함해 모든 프리미엄 사운드를 가장 저렴하게 이용',
                   isBest: true,
                   isDark: isDark,
                   cardColor: cardColor,
@@ -593,8 +592,8 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                     showDialog(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: Text(l10n.fortunePassStoreErrorTitle),
-                        content: Text(l10n.fortunePassStoreErrorContent),
+                        title: const Text('스토어 정보를 불러오지 못했어요'),
+                        content: const Text('잠시 후 다시 시도하거나 네트워크 상태를 확인해 주세요.'),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context),
@@ -613,7 +612,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                 ),
                 child: _isPurchasing 
                     ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                    : Text(_remainingDiscountSeconds > 0 ? l10n.fortunePassSubscribeSale(50) : l10n.fortunePassSubscribeNow, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    : Text(_remainingDiscountSeconds > 0 ? '50% 할인으로 바로 시작' : 'SleepLab Premium 시작하기', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
             ),
           ),
@@ -637,7 +636,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                l10n.fortunePassMyCookies,
+                '보유 쿠키',
                 style: TextStyle(fontSize: 14, color: subTextColor),
               ),
               Container(
@@ -664,11 +663,11 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                l10n.fortunePassCurrentStatus,
+                '현재 상태',
                 style: TextStyle(fontSize: 14, color: subTextColor),
               ),
               Text(
-                _hasActiveSubscription ? l10n.fortunePassStatusPremium : l10n.fortunePassStatusFree,
+                _hasActiveSubscription ? 'Premium 활성' : 'Free',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: _hasActiveSubscription ? const Color(0xFFF97316) : subTextColor,
@@ -790,7 +789,7 @@ class _FortunePassScreenState extends State<FortunePassScreen> with SingleTicker
                   ],
                 ),
                 child: Text(
-                  l10n.fortunePassBestPlan,
+                  '가장 인기',
                   style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                 ),
               ),

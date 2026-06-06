@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -676,21 +676,9 @@ class _AddEventSheetState extends State<AddEventSheet> {
   }
 
   Future<void> _pickImage() async {
-    // 권한 확인
-    PermissionStatus status;
-    if (Platform.isAndroid) {
-      status = await Permission.photos.request();
-      if (status.isPermanentlyDenied || status.isDenied) {
-        status = await Permission.storage.request();
-      }
-    } else {
-      status = await Permission.photos.request();
-    }
-
-    if (status.isGranted || status.isLimited) {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-      if (image != null) {
+    final ImagePicker picker = ImagePicker();
+    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
         setState(() {
           _type = CalendarEventType.memo;
           
@@ -741,40 +729,8 @@ class _AddEventSheetState extends State<AddEventSheet> {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             nextFocusedBlock?.focusNode?.requestFocus();
           });
-                });
+        });
       }
-    } else if (status.isPermanentlyDenied) {
-      // 영구적으로 거부된 경우 설정으로 이동 안내
-      if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(AppLocalizations.of(context)!.permissionRequired),
-            content: Text(AppLocalizations.of(context)!.photoPermissionDescription),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context)!.cancel),
-              ),
-              TextButton(
-                onPressed: () {
-                  openAppSettings();
-                  Navigator.pop(context);
-                },
-                child: Text(AppLocalizations.of(context)!.goToSettings),
-              ),
-            ],
-          ),
-        );
-      }
-    } else {
-      // 일반 거부
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.photoPermissionNeeded)),
-        );
-      }
-    }
   }
 
   void _showFontPicker() {

@@ -12,7 +12,7 @@ import 'package:vibration/vibration.dart';
 import 'package:intl/intl.dart';
 import 'package:collection/collection.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 // 프로젝트 경로에 맞춰 임포트 경로 확인 필요
 import '../../core/constants/mission_type.dart';

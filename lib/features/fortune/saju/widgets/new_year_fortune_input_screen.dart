@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'; // Import Cupertino for Wheel Pickers
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../models/saju_profile.dart';
 import 'new_year_fortune_result_screen.dart';
 import '../../mixins/fortune_access_mixin.dart';

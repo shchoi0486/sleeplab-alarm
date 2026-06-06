@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fortune_alarm/features/mission_camera/mission_camera_screen.dart';
+import 'package:sleeplab_alarm/features/mission_camera/mission_camera_screen.dart';
 
 void main() {
   testWidgets('ReferenceImageOverlay is placed at top-right', (WidgetTester tester) async {

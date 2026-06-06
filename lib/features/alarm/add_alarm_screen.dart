@@ -17,13 +17,13 @@ import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/intl.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import 'package:fortune_alarm/providers/theme_provider.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/providers/theme_provider.dart';
 import '../../core/constants/mission_type.dart';
 import '../../data/models/alarm_model.dart';
 import '../../data/models/math_difficulty.dart';
 import '../../services/alarm_scheduler_service.dart';
-import 'package:fortune_alarm/providers/alarm_list_provider.dart';
+import 'package:sleeplab_alarm/providers/alarm_list_provider.dart';
 import '../../widgets/ad_widgets.dart';
 import 'ringtone_select_screen.dart';
 
@@ -659,28 +659,6 @@ class _AddAlarmScreenState extends ConsumerState<AddAlarmScreen> with WidgetsBin
   }
 
   Future<void> _pickImage(int index, ImageSource source) async {
-    // 권한 확인
-    if (source == ImageSource.gallery) {
-      PermissionStatus status;
-      if (Platform.isAndroid) {
-        status = await Permission.photos.request();
-        if (status.isDenied || status.isPermanentlyDenied) {
-          status = await Permission.storage.request();
-        }
-      } else {
-        status = await Permission.photos.request();
-      }
-
-      if (!status.isGranted && !status.isLimited) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context)!.photoPermissionRequired)),
-          );
-        }
-        return;
-      }
-    }
-
     final XFile? image = await _picker.pickImage(source: source);
     if (image != null) {
       String finalPath = image.path;

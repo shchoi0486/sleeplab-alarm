@@ -67,8 +67,8 @@ class PushMessages {
     {"title": "오늘 물 한 잔, 마셨나요? 💧", "body": "물 마시기 미션으로 건강한 습관을 만들어보세요!"},
     {"title": "새로운 미션으로 아침을 깨워보세요 ⏰", "body": "다양한 미션을 설정하면 아침이 더 즐거워집니다."},
     {"title": "오늘의 미션을 완료하고 보상을 챙기세요 🎁", "body": "미션을 수행하면 기분 좋은 성취감을 느낄 수 있어요."},
-    {"title": "포춘알람의 다양한 기능을 활용해보세요 🚀", "body": "당신에게 꼭 맞는 알람 설정으로 삶의 질을 높여보세요."},
-    {"title": "꾸준한 미션 수행이 변화의 시작입니다 🌱", "body": "오늘도 포춘알람과 함께 건강한 루틴을 이어가세요."},
+    {"title": "SleepLab Alarm의 다양한 기능을 활용해보세요 🚀", "body": "당신에게 꼭 맞는 알람 설정으로 삶의 질을 높여보세요."},
+    {"title": "꾸준한 미션 수행이 변화의 시작입니다 🌱", "body": "오늘도 SleepLab Alarm과 함께 건강한 루틴을 이어가세요."},
   ];
 
   // 루틴 알림 랜덤 문구 리스트 (50개)
@@ -153,8 +153,8 @@ class PushMessages {
     {"title": "Did you drink water? 💧", "body": "Build a healthy habit with the water intake mission!"},
     {"title": "Wake up with a new mission ⏰", "body": "Make your morning enjoyable with various missions."},
     {"title": "Complete missions and get rewards 🎁", "body": "Feel a sense of accomplishment with each mission."},
-    {"title": "Explore the features of Fortune Alarm 🚀", "body": "Improve your quality of life with personalized alarm settings."},
-    {"title": "Consistency is key 🌱", "body": "Continue your healthy routine with Fortune Alarm."},
+    {"title": "Explore the features of SleepLab Alarm 🚀", "body": "Improve your quality of life with personalized alarm settings."},
+    {"title": "Consistency is key 🌱", "body": "Continue your healthy routine with SleepLab Alarm."},
   ];
 
   static const List<Map<String, String>> jaFortuneMessages = [

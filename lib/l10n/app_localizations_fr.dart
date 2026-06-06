@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Fortune Alarm';
+  String get appTitle => 'SleepLab Alarm';
 
   @override
   String get morningGreeting => 'Bonjour ! Commencez votre journée chanceuse.';
@@ -1310,7 +1310,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      'Essayez \'Fortune Alarm\' ! Réveillez-vous chaque matin avec votre horoscope du jour. https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+      'Essayez \'SleepLab Alarm\' ! Réveillez-vous chaque matin avec votre horoscope du jour. https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   @override
   String get locationPermissionRequiredWeather =>
@@ -2242,21 +2242,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackDescription =>
-      'Veuillez partager vos commentaires ou suggestions concernant Fortune Alarm.\nVotre avis nous aide à nous améliorer.';
+      'Veuillez partager vos commentaires ou suggestions concernant SleepLab Alarm.\nVotre avis nous aide à nous améliorer.';
 
   @override
   String get reportCopyright => 'Signaler une violation du droit d\'auteur';
 
   @override
   String get copyrightDescription =>
-      'Si vous pensez que le contenu de Fortune Alarm viole le droit d\'auteur, veuillez le signaler par e-mail.\nNous prendrons des mesures immédiates après confirmation.';
+      'Si vous pensez que le contenu de SleepLab Alarm viole le droit d\'auteur, veuillez le signaler par e-mail.\nNous prendrons des mesures immédiates après confirmation.';
 
   @override
   String get termsOfService => 'Conditions d\'utilisation';
 
   @override
   String get privacyPolicy =>
-      'Conditions d\'utilisation et Politique de confidentialité\n\n1. Dispositions générales\n\nArticle 1 (Objet)\nL\'objet de ces conditions est de définir les conditions et procédures d\'utilisation du service fourni par \'Fortune Alarm\' (ci-après dénommé le \'Service\'), ainsi que les droits, obligations et responsabilités des utilisateurs et du développeur.\n\nArticle 2 (Politique de confidentialité)\n\n1. Éléments et méthode de collecte des informations personnelles\nCe Service peut être utilisé sans inscription et ne stocke ni ne collecte les informations personnelles des utilisateurs sur un serveur séparé.\nCependant, les informations suivantes peuvent être générées et stockées sur l\'appareil lors de l\'utilisation du Service :\n- Paramètres d\'alarme, enregistrements d\'achèvement de mission, historique d\'acquisition de Fortune Cookies, etc.\n\n2. Informations sur l\'utilisation des permissions de l\'appareil\nLe Service utilise les permissions suivantes dans la mesure minimale nécessaire pour fournir le Service :\n- Notifications (Requis) : Utilisé pour l\'exécution des alarmes et les notifications de Fortune Cookies.\n- Alarme exacte et Exclusion d\'optimisation de batterie (Requis) : Utilisé pour garantir que les alarmes sonnent à l\'heure même en mode économie d\'énergie.\n- Afficher sur d\'autres applis (Requis) : Utilisé pour afficher l\'écran d\'alarme sur l\'écran de verrouillage ou lors de l\'utilisation d\'autres applications.\n- Caméra (Optionnel) : Utilisé uniquement pour la mission \'Object Snap\' ; les images capturées sont traitées uniquement sur l\'appareil et ne sont pas transmises à un serveur.\n\n3. Services publicitaires et traitement des données\nCe Service utilise Google AdMob pour diffuser des publicités afin de fournir le service gratuitement.\nGoogle peut collecter certaines informations non personnellement identifiables, telles que l\'identifiant publicitaire (ADID), pour les paramètres publicitaires personnalisés.\n- Politique de confidentialité de Google : https://policies.google.com/privacy\n\nArticle 3 (Stockage et suppression des données)\nCe Service est une application locale qui stocke les données sur l\'appareil de l\'utilisateur.\nSi vous supprimez l\'application, toutes les données stockées sur l\'appareil (alarmes, enregistrements de missions, etc.) seront immédiatement supprimées et ne pourront pas être récupérées.';
+      'Conditions d\'utilisation et Politique de confidentialité\n\n1. Dispositions générales\n\nArticle 1 (Objet)\nL\'objet de ces conditions est de définir les conditions et procédures d\'utilisation du service fourni par \'SleepLab Alarm\' (ci-après dénommé le \'Service\'), ainsi que les droits, obligations et responsabilités des utilisateurs et du développeur.\n\nArticle 2 (Politique de confidentialité)\n\n1. Éléments et méthode de collecte des informations personnelles\nCe Service peut être utilisé sans inscription et ne stocke ni ne collecte les informations personnelles des utilisateurs sur un serveur séparé.\nCependant, les informations suivantes peuvent être générées et stockées sur l\'appareil lors de l\'utilisation du Service :\n- Paramètres d\'alarme, enregistrements d\'achèvement de mission, historique d\'acquisition de Fortune Cookies, etc.\n\n2. Informations sur l\'utilisation des permissions de l\'appareil\nLe Service utilise les permissions suivantes dans la mesure minimale nécessaire pour fournir le Service :\n- Notifications (Requis) : Utilisé pour l\'exécution des alarmes et les notifications de Fortune Cookies.\n- Alarme exacte et Exclusion d\'optimisation de batterie (Requis) : Utilisé pour garantir que les alarmes sonnent à l\'heure même en mode économie d\'énergie.\n- Afficher sur d\'autres applis (Requis) : Utilisé pour afficher l\'écran d\'alarme sur l\'écran de verrouillage ou lors de l\'utilisation d\'autres applications.\n- Caméra (Optionnel) : Utilisé uniquement pour la mission \'Object Snap\' ; les images capturées sont traitées uniquement sur l\'appareil et ne sont pas transmises à un serveur.\n\n3. Services publicitaires et traitement des données\nCe Service utilise Google AdMob pour diffuser des publicités afin de fournir le service gratuitement.\nGoogle peut collecter certaines informations non personnellement identifiables, telles que l\'identifiant publicitaire (ADID), pour les paramètres publicitaires personnalisés.\n- Politique de confidentialité de Google : https://policies.google.com/privacy\n\nArticle 3 (Stockage et suppression des données)\nCe Service est une application locale qui stocke les données sur l\'appareil de l\'utilisateur.\nSi vous supprimez l\'application, toutes les données stockées sur l\'appareil (alarmes, enregistrements de missions, etc.) seront immédiatement supprimées et ne pourront pas être récupérées.';
 
   @override
   String get alarmOptimization => 'Optimisation du son de l\'alarme';
@@ -4288,17 +4288,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqAnswer5 =>
-      'Oui, Fortune Alarm stocke les données à l\'intérieur de l\'appareil, donc la suppression de l\'application supprimera toutes vos alarmes définies et enregistrements de missions. Soyez prudent.';
+      'Oui, SleepLab Alarm stocke les données à l\'intérieur de l\'appareil, donc la suppression de l\'application supprimera toutes vos alarmes définies et enregistrements de missions. Soyez prudent.';
 
   @override
   String get noticeLabel => 'Avis';
 
   @override
-  String get notice1Title => 'Lancement officiel de Fortune Alarm';
+  String get notice1Title => 'Lancement officiel de SleepLab Alarm';
 
   @override
   String get notice1Content =>
-      'Bonjour. Fortune Alarm a été officiellement lancé.\\n\\nVérifiez votre fortune quotidienne avec votre alarme chaque matin et commencez une journée heureuse !\\nNous continuerons à fournir des fonctionnalités plus diverses et des services améliorés.\\n\\nMerci.';
+      'Bonjour. SleepLab Alarm a été officiellement lancé.\\n\\nVérifiez votre fortune quotidienne avec votre alarme chaque matin et commencez une journée heureuse !\\nNous continuerons à fournir des fonctionnalités plus diverses et des services améliorés.\\n\\nMerci.';
 
   @override
   String get notice2Title => 'Nouvelles de la mise à jour version 1.0.0';
@@ -4526,7 +4526,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shareResultDescription =>
-      'Ceci est votre résultat de fortune analysé par Fortune Alarm.';
+      'Ceci est votre résultat de fortune analysé par SleepLab Alarm.';
 
   @override
   String get shareResultButton => 'Partager le résultat';
@@ -4585,7 +4585,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get luckyNumberGuideText =>
-      'Découvrez vos propres numéros chance\ngrâce à l\'algorithme IA de Fortune Alarm';
+      'Découvrez vos propres numéros chance\ngrâce à l\'algorithme IA de SleepLab Alarm';
 
   @override
   String get luckyNumberAnalysisStep1 => 'Collecte des données de chance...';
@@ -4656,7 +4656,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get luckyNumberShareDescription =>
-      'Numéros chance analysés par Fortune Alarm.';
+      'Numéros chance analysés par SleepLab Alarm.';
 
   @override
   String luckyNumberSetLabel(String label) {

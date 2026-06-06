@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
 import '../../../services/sharing_service.dart';
 import 'models/tojeong_result.dart';
-import 'package:fortune_alarm/features/fortune/saju/models/saju_profile.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/features/fortune/saju/models/saju_profile.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class TojeongResultScreen extends StatefulWidget {
   final SajuProfile profile;

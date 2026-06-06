@@ -1,7 +1,7 @@
 import '../models/saju_data.dart';
 import '../models/saju_profile.dart';
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class SajuService {
   // 60 Ganji List (Gapja to Gyehae)

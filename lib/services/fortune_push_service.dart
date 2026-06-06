@@ -155,18 +155,18 @@ class FortunePushService {
       const AndroidNotificationDetails androidPlatformChannelSpecifics =
           AndroidNotificationDetails(
         channelId,
-        '포춘 알람',
+        'SleepLab Alarm',
         importance: Importance.max,
         priority: Priority.max,
         category: AndroidNotificationCategory.reminder,
         visibility: NotificationVisibility.public,
         fullScreenIntent: false,
         autoCancel: true,
-        groupKey: 'com.fortune_alarm.NOTIFICATION_GROUP',
+        groupKey: 'com.sleeplab_alarm.NOTIFICATION_GROUP',
       );
 
       const DarwinNotificationDetails iosPlatformChannelSpecifics =
-          DarwinNotificationDetails(threadIdentifier: 'com.fortunealarm.NOTIFICATION_GROUP');
+          DarwinNotificationDetails(threadIdentifier: 'com.SleepLabAlarm.NOTIFICATION_GROUP');
 
       const NotificationDetails platformChannelSpecifics = NotificationDetails(
         android: androidPlatformChannelSpecifics,

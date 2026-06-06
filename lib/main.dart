@@ -14,7 +14,7 @@ import 'package:firebase_core/firebase_core.dart'; // Firebase Core 임포트
 import 'firebase_options.dart'; // Firebase Options 임포트
 import 'features/alarm/alarm_screen.dart';
 import 'features/alarm/first_alarm_step_screen.dart';
-import 'features/calendar/calendar_screen.dart';
+import 'features/sleep/sleep_screen.dart';
 import 'services/notification_service.dart';
 import 'services/alarm_scheduler_service.dart';
 import 'services/ad_service.dart'; // 광고 서비스 임포트
@@ -25,10 +25,8 @@ import 'data/models/daily_mission_log.dart';
 import 'core/constants/mission_type.dart';
 import 'core/constants/mission_category.dart';
 
-import 'features/mission/mission_tab.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/fortune/fortune_screen.dart';
-import 'features/fortune/fortune_pass_screen.dart';
 import 'services/supplement_alarm_service.dart';
 import 'services/fortune_push_service.dart';
 import 'services/routine_alarm_service.dart';
@@ -37,14 +35,13 @@ import 'features/alarm/alarm_ringing_screen.dart';
 import 'providers/theme_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/alarm_list_provider.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'features/mission/supplement/supplement_mission_screen.dart';
 import 'features/mission/water/water_mission_screen.dart';
-import 'widgets/fortune_cookie_bar.dart';
 import 'widgets/ad_widgets.dart'; // 광고 위젯 임포트
 import 'services/cookie_service.dart';
 import 'services/sharing_service.dart';
@@ -58,7 +55,7 @@ final container = ProviderContainer();
 
 // 백그라운드와 통신하기 위한 포트 이름
 const String kAlarmPortName = 'alarm_notification_port';
-const MethodChannel _foregroundChannel = MethodChannel('com.seriessnap.fortune_alarm/foreground');
+const MethodChannel _foregroundChannel = MethodChannel('com.seriessnap.sleeplab_alarm/foreground');
 
 void main() async {
   final widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
@@ -144,7 +141,7 @@ void main() async {
   runApp(
       UncontrolledProviderScope(
         container: container,
-        child: const FortuneAlarmApp(),
+        child: const SleepLabAlarmApp(),
       ),
     );
 
@@ -692,8 +689,8 @@ Future<void> _onNotificationTap(String? payload) async {
   }
 }
 
-class FortuneAlarmApp extends ConsumerWidget {
-  const FortuneAlarmApp({super.key});
+class SleepLabAlarmApp extends ConsumerWidget {
+  const SleepLabAlarmApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -705,8 +702,8 @@ class FortuneAlarmApp extends ConsumerWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey, // Navigator Key 등록
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
-      title: 'Fortune Alarm', // 기본 타이틀 (로컬라이제이션 로딩 전)
+      onGenerateTitle: (context) => 'SleepLab Alarm',
+      title: 'SleepLab Alarm', // 기본 타이틀 (로컬라이제이션 로딩 전)
       themeMode: themeMode,
       locale: locale,
       localizationsDelegates: const [
@@ -802,9 +799,8 @@ class MainScreen extends ConsumerStatefulWidget {
 class _MainScreenState extends ConsumerState<MainScreen> with WidgetsBindingObserver {
   final List<Widget> _screens = [
     const AlarmScreen(),
-    const CalendarScreen(),
-    const FortuneScreen(),
-    const MissionTab(),
+    const SleepScreen(),
+    const ReportScreen(),
     const SettingsScreen(),
   ];
 
@@ -1262,7 +1258,7 @@ class _MainScreenState extends ConsumerState<MainScreen> with WidgetsBindingObse
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Fortune Alarm',
+                    'SleepLab Alarm',
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.w900,
@@ -1302,67 +1298,10 @@ class _MainScreenState extends ConsumerState<MainScreen> with WidgetsBindingObse
     final currentIndex = ref.watch(bottomNavProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // 보상 다이얼로그 리스너
-    ref.listen(missionProvider.select((s) => s.showRewardDialog), (previous, next) {
-      if (next) {
-        final rewardState = ref.read(missionProvider);
-        final missions = rewardState.lastRewardMissions ?? 5;
-        final cookies = rewardState.lastRewardCookies ?? 1;
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-            surfaceTintColor: Colors.transparent,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: Column(
-              children: [
-                const Text('🎉', style: TextStyle(fontSize: 40)),
-                const SizedBox(height: 10),
-                Text(AppLocalizations.of(context)!.congratulations, style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.missionRewardEarnedWithCount(missions, cookies),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context)!.confirm, style: const TextStyle(fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-        );
-        ref.read(missionProvider).consumeRewardDialogEvent();
-      }
-    });
-
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) async {
         if (didPop) return;
-
-        final currentTab = ref.read(bottomNavProvider);
-        debugPrint('[Main] onPopInvoked triggered: tab=$currentTab');
-
-        // 1. 미션 탭(index 3)이고, 내부 네비게이터가 pop 가능한 상태인지 확인
-        if (currentTab == 3) {
-          final missionNavigator = missionNavigatorKey.currentState;
-          // canPop()이 true이면 내부 화면이 스택에 있다는 뜻
-          if (missionNavigator != null && missionNavigator.canPop()) {
-            debugPrint('[Main] MissionTab: Popping internal route');
-            missionNavigator.pop();
-            return;
-          }
-          debugPrint('[Main] MissionTab: Root screen reached, showing exit dialog');
-        }
-
-        // 2. 그 외 모든 경우 (다른 탭이거나, 미션 탭의 루트 화면) -> 종료 다이얼로그 표시
         if (!context.mounted) return;
 
         final shouldExit = await showDialog<bool>(
@@ -1450,82 +1389,6 @@ class _MainScreenState extends ConsumerState<MainScreen> with WidgetsBindingObse
       child: Scaffold(
         body: Column(
           children: [
-            // 상단 포춘쿠키 바
-            SafeArea(
-              bottom: false,
-              child: const FortuneCookieBar(),
-            ),
-            
-            const SizedBox(height: 4), // 모든 화면 공통 간격 4 적용
-            
-            // 타임 세일 배너
-            StreamBuilder<int>(
-              stream: CookieService().discountTimerStream,
-              builder: (context, snapshot) {
-                final remainingSeconds = snapshot.data ?? 0;
-                if (remainingSeconds <= 0) return const SizedBox.shrink();
-                
-                final minutes = (remainingSeconds / 60).floor();
-                final seconds = remainingSeconds % 60;
-                final timeStr = "${minutes.toString().padLeft(2, '0')} : ${seconds.toString().padLeft(2, '0')}";
-
-                return GestureDetector(
-                  onTap: () {
-                    // 메인 화면의 _currentIndex를 2(포춘)로 변경하고,
-                    // 포춘 화면에서 포춘패스 구독 탭(index 1)으로 이동하도록 처리
-                    ref.read(bottomNavProvider.notifier).state = 2;
-                    // 포춘패스 구독 화면(FortunePassScreen)으로 직접 이동
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const FortunePassScreen(initialTabIndex: 1),
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFFF97316), Color(0xFFFB923C)],
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            timeStr,
-                            style: const TextStyle(
-                              color: Color(0xFFF97316),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            AppLocalizations.of(context)!.timeSaleCatchChance,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                        const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 14),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-            
             Expanded(child: _screens[currentIndex]),
           ],
         ),
@@ -1548,11 +1411,10 @@ class _MainScreenState extends ConsumerState<MainScreen> with WidgetsBindingObse
                 bottom: false,
                 child: Row(
                   children: [
-                    _buildNavItem(Icons.alarm_outlined, Icons.alarm_rounded, AppLocalizations.of(context)!.alarm, 0),
-                    _buildNavItem(Icons.calendar_month_outlined, Icons.calendar_month_rounded, AppLocalizations.of(context)!.calendar, 1),
-                    _buildNavItem(Icons.auto_awesome_outlined, Icons.auto_awesome_rounded, AppLocalizations.of(context)!.fortune, 2),
-                    _buildNavItem(Icons.task_alt_outlined, Icons.task_alt_rounded, AppLocalizations.of(context)!.mission, 3),
-                    _buildNavItem(Icons.settings_outlined, Icons.settings_rounded, AppLocalizations.of(context)!.settings, 4),
+                    _buildNavItem(Icons.alarm_outlined, Icons.alarm_rounded, '알람', 0),
+                    _buildNavItem(Icons.nightlight_outlined, Icons.nightlight_round, '수면', 1),
+                    _buildNavItem(Icons.insights_outlined, Icons.insights_rounded, '리포트', 2),
+                    _buildNavItem(Icons.settings_outlined, Icons.settings_rounded, '설정', 3),
                   ],
                 ),
               ),

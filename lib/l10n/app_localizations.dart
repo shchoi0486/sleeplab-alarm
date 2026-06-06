@@ -117,7 +117,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fortune Alarm'**
+  /// **'SleepLab Alarm'**
   String get appTitle;
 
   /// No description provided for @morningGreeting.
@@ -2313,7 +2313,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstAlarmGuideDesc.
   ///
   /// In en, this message translates to:
-  /// **'Set a fortune alarm and\nstart a refreshing day!'**
+  /// **'Set a SleepLab Alarm and\nstart a refreshing day!'**
   String get firstAlarmGuideDesc;
 
   /// No description provided for @addAlarm.
@@ -2421,7 +2421,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareAppMessage.
   ///
   /// In en, this message translates to:
-  /// **'Try \'Fortune Alarm\'! Wake up fresh with your daily fortune every morning. https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm'**
+  /// **'Try \'SleepLab Alarm\'! Wake up fresh with your daily fortune every morning. https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm'**
   String get shareAppMessage;
 
   /// No description provided for @locationPermissionRequiredWeather.
@@ -3969,7 +3969,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackDescription.
   ///
   /// In en, this message translates to:
-  /// **'Please share any feedback or suggestions regarding Fortune Alarm.\nYour input helps us improve.'**
+  /// **'Please share any feedback or suggestions regarding SleepLab Alarm.\nYour input helps us improve.'**
   String get feedbackDescription;
 
   /// No description provided for @reportCopyright.
@@ -3981,7 +3981,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyrightDescription.
   ///
   /// In en, this message translates to:
-  /// **'If you believe that the content in Fortune Alarm infringes on copyright, please report it via email.\nWe will take immediate action after confirmation.'**
+  /// **'If you believe that the content in SleepLab Alarm infringes on copyright, please report it via email.\nWe will take immediate action after confirmation.'**
   String get copyrightDescription;
 
   /// No description provided for @termsOfService.
@@ -3993,7 +3993,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Terms of Service and Privacy Policy\n\n1. General Provisions\n\nArticle 1 (Purpose)\nThe purpose of these Terms is to define the conditions and procedures for using the service provided by \'Fortune Alarm\' (hereinafter referred to as the \'Service\'), as well as the rights, obligations, and responsibilities of users and the developer.\n\nArticle 2 (Privacy Policy)\n\n1. Items and Method of Personal Information Collection\nThis Service can be used without membership registration and does not store or collect users\' personal information on a separate server.\nHowever, the following information may be generated and stored on the device during the use of the Service:\n- Alarm settings, mission completion records, fortune cookie acquisition history, etc.\n\n2. Information on Device Permission Usage\nThe Service uses the following permissions to the minimum extent necessary to provide the Service:\n- Notifications (Required): Used for alarm execution and fortune cookie notifications.\n- Exact Alarm & Battery Optimization Exclusion (Required): Used to ensure alarms ring on time even in power-saving mode.\n- Display Over Other Apps (Required): Used to display the alarm screen on the lock screen or while using other apps.\n- Camera (Optional): Used only for \'Object Snap\' mission; captured images are processed only on the device and are not transmitted to a server.\n\n3. Advertising Services and Data Processing\nThis Service uses Google AdMob to deliver advertisements for free service provision.\nGoogle may collect some non-personally identifiable information, such as Advertising ID (ADID), for personalized ad settings.\n- Google Privacy Policy: https://policies.google.com/privacy\n\nArticle 3 (Data Storage and Deletion)\nThis Service is a local app that stores data on the user\'s device.\nIf you delete the app, all data stored on the device (alarms, mission records, etc.) will be immediately deleted and cannot be recovered.\n\nArticle 4 (Disclaimer)\n1. The fortune information provided by this Service is for entertainment purposes only, and its accuracy or reliability is not guaranteed.\n2. The developer is not responsible if the alarm does not ring due to device setting changes (turning off notifications, battery optimization, etc.) or system errors.\n\nArticle 5 (Contact Information)\nIf you have any inconveniences or inquiries while using the Service, please contact us at the email below.\nEmail: seriessnap.co@gmail.com'**
+  /// **'Terms of Service and Privacy Policy\n\n1. General Provisions\n\nArticle 1 (Purpose)\nThe purpose of these Terms is to define the conditions and procedures for using the service provided by \'SleepLab Alarm\' (hereinafter referred to as the \'Service\'), as well as the rights, obligations, and responsibilities of users and the developer.\n\nArticle 2 (Privacy Policy)\n\n1. Items and Method of Personal Information Collection\nThis Service can be used without membership registration and does not store or collect users\' personal information on a separate server.\nHowever, the following information may be generated and stored on the device during the use of the Service:\n- Alarm settings, mission completion records, fortune cookie acquisition history, etc.\n\n2. Information on Device Permission Usage\nThe Service uses the following permissions to the minimum extent necessary to provide the Service:\n- Notifications (Required): Used for alarm execution and fortune cookie notifications.\n- Exact Alarm & Battery Optimization Exclusion (Required): Used to ensure alarms ring on time even in power-saving mode.\n- Display Over Other Apps (Required): Used to display the alarm screen on the lock screen or while using other apps.\n- Camera (Optional): Used only for \'Object Snap\' mission; captured images are processed only on the device and are not transmitted to a server.\n\n3. Advertising Services and Data Processing\nThis Service uses Google AdMob to deliver advertisements for free service provision.\nGoogle may collect some non-personally identifiable information, such as Advertising ID (ADID), for personalized ad settings.\n- Google Privacy Policy: https://policies.google.com/privacy\n\nArticle 3 (Data Storage and Deletion)\nThis Service is a local app that stores data on the user\'s device.\nIf you delete the app, all data stored on the device (alarms, mission records, etc.) will be immediately deleted and cannot be recovered.\n\nArticle 4 (Disclaimer)\n1. The fortune information provided by this Service is for entertainment purposes only, and its accuracy or reliability is not guaranteed.\n2. The developer is not responsible if the alarm does not ring due to device setting changes (turning off notifications, battery optimization, etc.) or system errors.\n\nArticle 5 (Contact Information)\nIf you have any inconveniences or inquiries while using the Service, please contact us at the email below.\nEmail: seriessnap.co@gmail.com'**
   String get privacyPolicy;
 
   /// No description provided for @alarmOptimization.
@@ -7419,7 +7419,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqAnswer5.
   ///
   /// In en, this message translates to:
-  /// **'Yes, Fortune Alarm stores data inside the device, so deleting the app will delete all your set alarms and mission records. Please be careful.'**
+  /// **'Yes, SleepLab Alarm stores data inside the device, so deleting the app will delete all your set alarms and mission records. Please be careful.'**
   String get faqAnswer5;
 
   /// No description provided for @noticeLabel.
@@ -7431,13 +7431,13 @@ abstract class AppLocalizations {
   /// No description provided for @notice1Title.
   ///
   /// In en, this message translates to:
-  /// **'Fortune Alarm Official Launch'**
+  /// **'SleepLab Alarm Official Launch'**
   String get notice1Title;
 
   /// No description provided for @notice1Content.
   ///
   /// In en, this message translates to:
-  /// **'Hello. Fortune Alarm has been officially launched.\\n\\nCheck your daily fortune with your alarm every morning and start a happy day!\\nWe will continue to provide more diverse features and improved services.\\n\\nThank you.'**
+  /// **'Hello. SleepLab Alarm has been officially launched.\\n\\nCheck your daily fortune with your alarm every morning and start a happy day!\\nWe will continue to provide more diverse features and improved services.\\n\\nThank you.'**
   String get notice1Content;
 
   /// No description provided for @notice2Title.
@@ -7845,7 +7845,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareResultDescription.
   ///
   /// In en, this message translates to:
-  /// **'This is your fortune result analyzed by Fortune Alarm.'**
+  /// **'This is your fortune result analyzed by SleepLab Alarm.'**
   String get shareResultDescription;
 
   /// No description provided for @shareResultButton.
@@ -7941,7 +7941,7 @@ abstract class AppLocalizations {
   /// No description provided for @luckyNumberGuideText.
   ///
   /// In en, this message translates to:
-  /// **'Discover your own lucky numbers\nthrough Fortune Alarm\'s AI algorithm'**
+  /// **'Discover your own lucky numbers\nthrough SleepLab Alarm\'s AI algorithm'**
   String get luckyNumberGuideText;
 
   /// No description provided for @luckyNumberAnalysisStep1.
@@ -8067,7 +8067,7 @@ abstract class AppLocalizations {
   /// No description provided for @luckyNumberShareDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lucky numbers analyzed by Fortune Alarm.'**
+  /// **'Lucky numbers analyzed by SleepLab Alarm.'**
   String get luckyNumberShareDescription;
 
   /// No description provided for @luckyNumberSetLabel.

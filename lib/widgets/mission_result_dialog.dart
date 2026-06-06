@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/services/ad_service.dart';
-import 'package:fortune_alarm/widgets/ad_widgets.dart';
-import 'package:fortune_alarm/features/fortune/fortune_pass_screen.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/services/ad_service.dart';
+import 'package:sleeplab_alarm/widgets/ad_widgets.dart';
+import 'package:sleeplab_alarm/features/fortune/fortune_pass_screen.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class MissionResultDialog extends StatelessWidget {
   const MissionResultDialog({super.key});

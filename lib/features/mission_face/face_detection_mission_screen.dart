@@ -12,11 +12,11 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import 'package:vibration/vibration.dart';
 import 'package:collection/collection.dart';
-import 'package:fortune_alarm/providers/alarm_list_provider.dart';
-import 'package:fortune_alarm/services/notification_service.dart';
-import 'package:fortune_alarm/services/alarm_scheduler_service.dart';
+import 'package:sleeplab_alarm/providers/alarm_list_provider.dart';
+import 'package:sleeplab_alarm/services/notification_service.dart';
+import 'package:sleeplab_alarm/services/alarm_scheduler_service.dart';
 
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../../services/ml_service.dart';
 import 'face_result_screen.dart';
 

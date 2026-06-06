@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'dart:io';
 import 'package:package_info_plus/package_info_plus.dart'; // [추가]
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../providers/theme_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../services/ad_service.dart';
@@ -33,12 +34,15 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBindingObserver {
   String _appVersion = '';
+  String _microphoneSensitivity = '표준';
+  String _sensorProfile = '마이크 중심';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadAppVersion();
+    _loadSleepLabPreferences();
   }
 
   Future<void> _loadAppVersion() async {
@@ -48,6 +52,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
         _appVersion = '${packageInfo.version} (${packageInfo.buildNumber})';
       });
     }
+  }
+
+  Future<void> _loadSleepLabPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _microphoneSensitivity = prefs.getString('sleep_mic_sensitivity') ?? '표준';
+      _sensorProfile = prefs.getString('sleep_sensor_profile') ?? '마이크 중심';
+    });
   }
 
   @override
@@ -82,6 +95,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
+              _buildSectionHeader('수면 연구', isFirst: true),
+              ListTile(
+                leading: const Icon(Icons.mic_none_rounded),
+                title: const Text('마이크 감도'),
+                subtitle: Text('현재 설정: $_microphoneSensitivity'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => _showMicrophoneSensitivitySheet(context),
+              ),
+              ListTile(
+                leading: const Icon(Icons.sensors_outlined),
+                title: const Text('수면 분석 센서'),
+                subtitle: Text('현재 설정: $_sensorProfile'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => _showSensorModeSheet(context),
+              ),
+              if (Platform.isAndroid) _buildOptimizationTile(context),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Divider(thickness: 1),
+              ),
               _buildSectionHeader(AppLocalizations.of(context)!.general, isFirst: true),
             SwitchListTile(
               dense: true,
@@ -99,8 +132,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () => _showLanguagePicker(context, ref),
             ),
-            if (Platform.isAndroid)
-              _buildOptimizationTile(context),
             ListTile(
               title: Text(AppLocalizations.of(context)!.alarmSettings),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
@@ -122,7 +153,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
               title: Text(AppLocalizations.of(context)!.rateApp),
               trailing: const Icon(Icons.arrow_forward_ios, size: 16),
               onTap: () async {
-                final url = Uri.parse('https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm');
+                final url = Uri.parse('https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm');
                 if (await canLaunchUrl(url)) {
                   await launchUrl(url, mode: LaunchMode.externalApplication);
                 }
@@ -336,6 +367,168 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
         );
       },
     );
+  }
+
+  Future<void> _showMicrophoneSensitivitySheet(BuildContext context) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final options = ['낮음', '표준', '민감'];
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '마이크 감도',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '코골이와 뒤척임 감지 강도를 사용 환경에 맞게 조절합니다.',
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...options.map(
+                (option) => RadioListTile<String>(
+                  value: option,
+                  groupValue: _microphoneSensitivity,
+                  activeColor: ref.watch(themeProvider).primaryColor,
+                  title: Text(option),
+                  subtitle: Text(_micDescription(option)),
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setString('sleep_mic_sensitivity', value);
+                    if (!mounted) return;
+                    setState(() {
+                      _microphoneSensitivity = value;
+                    });
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _showSensorModeSheet(BuildContext context) async {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final options = ['마이크 중심', '밸런스', '배터리 절약'];
+
+    await showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white24 : Colors.black12,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                '수면 분석 센서',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '기본 감지 로직과 배터리 사용량의 균형을 선택합니다.',
+                style: TextStyle(
+                  color: isDark ? Colors.white70 : Colors.black54,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...options.map(
+                (option) => RadioListTile<String>(
+                  value: option,
+                  groupValue: _sensorProfile,
+                  activeColor: ref.watch(themeProvider).primaryColor,
+                  title: Text(option),
+                  subtitle: Text(_sensorDescription(option)),
+                  onChanged: (value) async {
+                    if (value == null) return;
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setString('sleep_sensor_profile', value);
+                    if (!mounted) return;
+                    setState(() {
+                      _sensorProfile = value;
+                    });
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _micDescription(String option) {
+    switch (option) {
+      case '낮음':
+        return '조용한 방에서 불필요한 미세 소음 감지를 줄입니다.';
+      case '민감':
+        return '코골이, 뒤척임, 작은 생활 소음까지 넓게 포착합니다.';
+      default:
+        return '일반적인 침실 환경에 맞춘 권장 설정입니다.';
+    }
+  }
+
+  String _sensorDescription(String option) {
+    switch (option) {
+      case '밸런스':
+        return '분석 정확도와 배터리 사용량을 균형 있게 유지합니다.';
+      case '배터리 절약':
+        return '장시간 사용 시 배터리 소모를 줄이는 대신 분석 빈도를 낮춥니다.';
+      default:
+        return '마이크 기반 감지를 우선 적용해 리포트 정확도를 높입니다.';
+    }
   }
 
   Widget _buildLanguageTile(BuildContext context, WidgetRef ref, String code, String name, bool isSelected) {

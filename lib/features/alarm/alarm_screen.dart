@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../services/alarm_scheduler_service.dart';
 import '../../services/notification_service.dart';
-import 'package:fortune_alarm/providers/alarm_list_provider.dart';
-import 'package:fortune_alarm/providers/theme_provider.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import '../../services/sleep_lab_service.dart';
+import '../sleep/sleep_screen.dart';
+import 'package:sleeplab_alarm/providers/alarm_list_provider.dart';
+import 'package:sleeplab_alarm/providers/bottom_nav_provider.dart';
+import 'package:sleeplab_alarm/providers/theme_provider.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'add_alarm_screen.dart';
 import 'quick_alarm_sheet.dart';
 import 'first_alarm_step_screen.dart';
@@ -72,91 +75,93 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
       child: Scaffold(
         body: Stack(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Custom Header (Standardized)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4, left: 16),
-                  child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/icon/Fortune Icon_tran.png',
-                            width: 30,
-                            height: 30,
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              AppLocalizations.of(context)!.appTitle,
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                height: 1.0,
-                                leadingDistribution: TextLeadingDistribution.even,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Row(
+            SafeArea(
+              bottom: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Custom Header (Standardized)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4, left: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-                          constraints: const BoxConstraints(),
-                          icon: Icon(Icons.add_rounded, color: textColor, size: 28),
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => const AddAlarmScreen()),
-                            );
-                          },
-                        ),
-                        PopupMenuButton<String>(
-                          padding: const EdgeInsets.fromLTRB(2, 4, 0, 4),
-                          constraints: const BoxConstraints(),
-                          offset: const Offset(0, -4),
-                          position: PopupMenuPosition.under,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          icon: Icon(Icons.more_vert, color: textColor, size: 28),
-                          onSelected: (value) {
-                            if (value == 'delete_all') {
-                              ref.read(alarmListProvider.notifier).clearAllAlarms();
-                            }
-                          },
-                          itemBuilder: (BuildContext context) {
-                            return [
-                              PopupMenuItem<String>(
-                                value: 'delete_all',
-                                height: 28,
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Center(
-                                  child: Text(
-                                    AppLocalizations.of(context)!.deleteAllAlarms, 
-                                    style: const TextStyle(fontSize: 12)
+                        Flexible(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/icon/Fortune Icon_tran.png',
+                                width: 30,
+                                height: 30,
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'SleepLab Alarm',
+                                  style: TextStyle(
+                                    color: textColor,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    height: 1.0,
+                                    leadingDistribution: TextLeadingDistribution.even,
                                   ),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ];
-                          },
+                            ],
+                          ),
+                        ),
+                        Row(
+                          children: [
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+                              constraints: const BoxConstraints(),
+                              icon: Icon(Icons.add_rounded, color: textColor, size: 28),
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(builder: (context) => const AddAlarmScreen()),
+                                );
+                              },
+                            ),
+                            PopupMenuButton<String>(
+                              padding: const EdgeInsets.fromLTRB(2, 4, 0, 4),
+                              constraints: const BoxConstraints(),
+                              offset: const Offset(0, -4),
+                              position: PopupMenuPosition.under,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              icon: Icon(Icons.more_vert, color: textColor, size: 28),
+                              onSelected: (value) {
+                                if (value == 'delete_all') {
+                                  ref.read(alarmListProvider.notifier).clearAllAlarms();
+                                }
+                              },
+                              itemBuilder: (BuildContext context) {
+                                return [
+                                  PopupMenuItem<String>(
+                                    value: 'delete_all',
+                                    height: 28,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                                    child: Center(
+                                      child: Text(
+                                        AppLocalizations.of(context)!.deleteAllAlarms, 
+                                        style: const TextStyle(fontSize: 12)
+                                      ),
+                                    ),
+                                  ),
+                                ];
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              
-              Expanded(
-                child: alarms.isEmpty
+                  ),
+                  
+                  Expanded(
+                    child: alarms.isEmpty
                     ? Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -164,7 +169,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
                           children: [
                             const Spacer(flex: 2),
                             Text(
-                              AppLocalizations.of(context)!.firstAlarmGuideTitle,
+                              '아직 등록된 기상 알람이 없어요',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: textColor,
@@ -176,7 +181,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 40),
                               child: Text(
-                                AppLocalizations.of(context)!.firstAlarmGuideDesc,
+                                '내일 일어날 시간을 먼저 정하고,\n수면 유도와 분석 흐름을 시작해보세요.',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.grey,
@@ -291,6 +296,153 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
               ),
             ],
           ),
+        ),
+          
+          // Bottom Actions - 한 줄로 지금 취침하기(왼쪽) + +(오른쪽)
+          Positioned(
+            bottom: 16,
+            left: 16,
+            right: 16,
+            child: Row(
+              children: [
+                // 지금 취침하기 버튼 - 두드러운 왼쪽 배너
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () async {
+                      final sleepLabService = SleepLabService();
+                      final lastPlayed = await sleepLabService.getLastPlayed();
+                      final themes = await sleepLabService.loadThemes();
+                      
+                      final SleepThemeContent initialTheme;
+                      List<String> initialMixIds = [];
+
+                      if (lastPlayed != null) {
+                        initialTheme = themes.firstWhere(
+                          (t) => t.id == lastPlayed['themeId'], 
+                          orElse: () => themes.first
+                        );
+                        initialMixIds = lastPlayed['mixIds'] as List<String>;
+                      } else {
+                        initialTheme = themes.firstWhere(
+                          (t) => t.id == 'free_rain_and_thunder',
+                          orElse: () => themes.first
+                        );
+                      }
+
+                      ref.read(sleepSessionProvider.notifier).state = SleepSessionState(
+                        isActive: true,
+                        themeName: initialTheme.title,
+                        imagePath: initialTheme.imageAsset,
+                        soundPath: initialTheme.audioAsset,
+                        category: initialTheme.category,
+                        ambienceLabel: initialTheme.ambienceLabel,
+                        snoreAnalysisEnabled: true,
+                        startedAt: DateTime.now(),
+                      );
+                      
+                      if (!context.mounted) return;
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SleepModeScreen(
+                            themeName: initialTheme.title,
+                            imagePath: initialTheme.imageAsset,
+                            videoPath: initialTheme.videoAsset,
+                            ambienceLabel: initialTheme.ambienceLabel,
+                            nextAlarmLabel: nextAlarmStr,
+                            initialMixIds: initialMixIds,
+                          ),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            primaryColor.withOpacity(0.9),
+                            primaryColor,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primaryColor.withOpacity(0.4),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.bedtime_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                          const SizedBox(width: 10),
+                          const Text(
+                            '지금 취침하기',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Text(
+                              'Sleep',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // + 버튼
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: FloatingActionButton(
+                    heroTag: 'alarm_add_fab',
+                    backgroundColor: primaryColor,
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    onPressed: () {
+                      setState(() {
+                        _isFabMenuOpen = !_isFabMenuOpen;
+                      });
+                    },
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Icon(
+                        _isFabMenuOpen ? Icons.close_rounded : Icons.add_rounded, 
+                        key: ValueKey(_isFabMenuOpen),
+                        color: Colors.white,
+                        size: 30
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           
           // FAB Menu Overlay
           if (_isFabMenuOpen)
@@ -338,30 +490,11 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
             ],
           ),
         ),
-      ],
-    ),
-    floatingActionButton: FloatingActionButton(
-        backgroundColor: primaryColor,
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        onPressed: () {
-          setState(() {
-            _isFabMenuOpen = !_isFabMenuOpen;
-          });
-        },
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 200),
-          child: Icon(
-            _isFabMenuOpen ? Icons.close_rounded : Icons.add_rounded, 
-            key: ValueKey(_isFabMenuOpen),
-            color: Colors.white,
-            size: 30
-          ),
+          ],
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildFabMenuItem({
     required String label,

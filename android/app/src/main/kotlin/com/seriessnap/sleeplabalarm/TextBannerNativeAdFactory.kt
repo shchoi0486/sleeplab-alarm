@@ -1,4 +1,4 @@
-package com.seriessnap.fortunealarm
+package com.seriessnap.sleeplabalarm
 
 import android.content.Context
 import android.view.LayoutInflater

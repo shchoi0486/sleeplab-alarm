@@ -9,7 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:collection/collection.dart';
 import 'package:slide_to_act/slide_to_act.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 import '../../providers/alarm_list_provider.dart';
 import '../../services/notification_service.dart';

@@ -10,8 +10,8 @@ import '../../alarm/ringtone_select_screen.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import 'package:fortune_alarm/providers/theme_provider.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/providers/theme_provider.dart';
 
 class SupplementAlarmScreen extends ConsumerStatefulWidget {
   const SupplementAlarmScreen({super.key});

@@ -1,7 +1,7 @@
 import '../../saju/models/saju_profile.dart';
 import '../models/tojeong_result.dart';
 import 'tojeong_content.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class TojeongService {
   static TojeongResult calculate(SajuProfile profile, int targetYear, AppLocalizations l10n) {

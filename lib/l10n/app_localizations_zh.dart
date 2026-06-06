@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Fortune Alarm';
+  String get appTitle => 'SleepLab Alarm';
 
   @override
   String get morningGreeting => '早上好！开启幸运的一天。';
@@ -1196,7 +1196,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      '试试 \'Fortune Alarm\' 吧！每天早上都能伴随着运势清爽地醒来。 https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+      '试试 \'SleepLab Alarm\' 吧！每天早上都能伴随着运势清爽地醒来。 https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   @override
   String get locationPermissionRequiredWeather => '获取天气信息需要位置权限。';
@@ -4099,7 +4099,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exitApp => '退出';
 
   @override
-  String get shareResultDescription => '这是 Fortune Alarm 分析出的运势结果。';
+  String get shareResultDescription => '这是 SleepLab Alarm 分析出的运势结果。';
 
   @override
   String get shareResultButton => '分享结果';
@@ -4151,7 +4151,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get luckyNumberGenerateButton => '生成幸运数字';
 
   @override
-  String get luckyNumberGuideText => '通过 Fortune Alarm 的 AI 算法\n发现属于你的幸运数字';
+  String get luckyNumberGuideText => '通过 SleepLab Alarm 的 AI 算法\n发现属于你的幸运数字';
 
   @override
   String get luckyNumberAnalysisStep1 => '正在收集运势数据…';
@@ -4214,7 +4214,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get luckyNumberShareTitle => '分享幸运数字';
 
   @override
-  String get luckyNumberShareDescription => 'Fortune Alarm 分析出的幸运数字。';
+  String get luckyNumberShareDescription => 'SleepLab Alarm 分析出的幸运数字。';
 
   @override
   String luckyNumberSetLabel(String label) {

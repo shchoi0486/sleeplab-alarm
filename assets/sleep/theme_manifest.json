@@ -1,0 +1,62 @@
+{
+  "free_evening_dream": {
+    "title": "저녁의 꿈",
+    "category": "Pink Noise",
+    "description": "달빛 계열의 잔잔한 노이즈 레이어로 잠들기 직전의 긴장을 낮춰주는 기본 테마입니다.",
+    "ambienceLabel": "달빛 + 미세 노이즈",
+    "recommendedFor": "불안한 생각이 길게 이어지는 밤",
+    "loopMinutes": 45,
+    "previewSeconds": 12,
+    "benefits": ["입면 전 긴장 완화", "야간 소음 마스킹", "은은한 몰입감"]
+  },
+  "free_ocean_breath": {
+    "title": "잔잔한 파도",
+    "category": "Nature",
+    "description": "호흡을 길게 빼는 감각을 유도하도록 공간감을 넓게 주는 바다 계열 수면 테마입니다.",
+    "ambienceLabel": "파도 + 저역 배경",
+    "recommendedFor": "호흡이 가빠서 쉽게 잠들지 못하는 밤",
+    "loopMinutes": 60,
+    "previewSeconds": 12,
+    "benefits": ["호흡 리듬 안정", "배경 소음 덮기", "긴장 완화"]
+  },
+  "free_bridge_dawn": {
+    "title": "새벽의 다리",
+    "category": "Ambient",
+    "description": "생각을 정리하고 잔향을 줄이는 어반 앰비언트 스타일의 수면 도입 테마입니다.",
+    "ambienceLabel": "잔향 + 공기감",
+    "recommendedFor": "짧은 낮잠이나 새벽 재입면",
+    "loopMinutes": 30,
+    "previewSeconds": 10,
+    "benefits": ["머릿속 정리", "짧은 수면 유도", "가벼운 집중 정리"]
+  },
+  "premium_forest_glow": {
+    "title": "고요한 숲",
+    "category": "Forest",
+    "description": "생활 소음을 가볍게 덮으면서 안정적인 침실 분위기를 만드는 프리미엄 숲 테마입니다.",
+    "ambienceLabel": "숲 속 잔향",
+    "recommendedFor": "주변 생활 소음을 줄이고 싶은 밤",
+    "loopMinutes": 90,
+    "previewSeconds": 14,
+    "benefits": ["소음 마스킹", "안정된 침실 분위기", "깊은 잠 유도"]
+  },
+  "premium_midnight_sky": {
+    "title": "미드나이트 스카이",
+    "category": "Deep Sleep",
+    "description": "심야 공기층 같은 저자극 레이어로 눈과 귀의 피로를 모두 낮추는 프리미엄 테마입니다.",
+    "ambienceLabel": "심야 공기층",
+    "recommendedFor": "빛과 자극에 민감한 깊은 밤",
+    "loopMinutes": 120,
+    "previewSeconds": 14,
+    "benefits": ["저자극 몰입", "심야 긴장 완화", "장시간 루프"]
+  },
+  "premium_night_drive": {
+    "title": "나이트 드라이브",
+    "category": "Low Tempo",
+    "description": "리듬은 남기고 자극은 낮춘 저속 흐름으로 뒤척임이 많은 밤에 어울리는 프리미엄 테마입니다.",
+    "ambienceLabel": "저속 리듬층",
+    "recommendedFor": "뒤척임이 잦고 입면이 느린 밤",
+    "loopMinutes": 75,
+    "previewSeconds": 12,
+    "benefits": ["뒤척임 완화", "느린 리듬 유지", "입면 부담 감소"]
+  }
+}

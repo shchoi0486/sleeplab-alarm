@@ -1,7 +1,7 @@
-name: fortune_alarm
-description: Fortune Alarm - The ultimate alarm app with fortune and more.
+name: sleeplab_alarm
+description: SleepLab Alarm - The ultimate alarm app with sleep tracking and analysis.
 publish_to: 'none'
-version: 1.1.1+30
+version: 1.1.1+31
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -74,6 +74,7 @@ dependencies:
   share_plus: ^12.0.1
   flutter_native_splash: ^2.4.0
   package_info_plus: ^9.0.0
+  record: ^6.1.1
 
 
 dev_dependencies:
@@ -113,11 +114,18 @@ flutter:
   assets:
     - assets/ml/mobilenet_v1_1.0_224_quant.tflite
     - assets/ml/labels_mobilenet_quant_v1_224.txt
+    - assets/ml/audio/yamnet.tflite
+    - assets/ml/audio/yamnet_class_map.csv
     - assets/sounds/
     - assets/sounds/Calm/
     - assets/sounds/Upbeat/
     - assets/sounds/Loud/
     - assets/sounds/Standard/
+    - assets/sounds/sleep/
+    - assets/sounds/sleep/music/
+    - assets/sounds/sleep/sound/
+    - assets/sounds/sleep/effects/
+    - assets/sounds/sleep/breathing/
     - assets/images/
     - assets/images/splash/
     - assets/images/character/
@@ -126,4 +134,8 @@ flutter:
     - assets/images/illustration/
     - assets/images/tarot/
     - assets/images/simple/
+    - assets/images/sleep/
+    - assets/images/sleep/themes/
+    - assets/images/sleep/effects/
+    - assets/sleep/
     - assets/icon/

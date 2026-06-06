@@ -1,6 +1,6 @@
 {
   "@@locale": "zh",
-  "appTitle": "Fortune Alarm",
+  "appTitle": "SleepLab Alarm",
   "morningGreeting": "早上好！开启幸运的一天。",
   "missionWakeUp": "起床任务",
   "missionSupplement": "服用营养品",
@@ -481,7 +481,7 @@
   "supportSection": "支持",
   "rateApp": "评价应用",
   "shareWithFriends": "分享给朋友",
-  "shareAppMessage": "试试 'Fortune Alarm' 吧！每天早上都能伴随着运势清爽地醒来。 https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm",
+  "shareAppMessage": "试试 'SleepLab Alarm' 吧！每天早上都能伴随着运势清爽地醒来。 https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm",
   "locationPermissionRequiredWeather": "获取天气信息需要位置权限。",
   "turnOnLocationService": "请开启位置服务",
   "checkWeatherLocationRequired": "查看天气需位置信息",
@@ -1758,7 +1758,7 @@
   "close": "关闭",
   "exitQuestion": "要退出应用吗？",
   "exitApp": "退出",
-  "shareResultDescription": "这是 Fortune Alarm 分析出的运势结果。",
+  "shareResultDescription": "这是 SleepLab Alarm 分析出的运势结果。",
   "shareResultButton": "分享结果",
   "unknownTime": "时间未知",
   "adLoadError": "无法加载广告，请稍后重试。",
@@ -1788,7 +1788,7 @@
   "luckyNumberTitle": "我的幸运数字",
   "luckyNumberSubtitle": "AI 为你生成的今日幸运数字",
   "luckyNumberGenerateButton": "生成幸运数字",
-  "luckyNumberGuideText": "通过 Fortune Alarm 的 AI 算法\n发现属于你的幸运数字",
+  "luckyNumberGuideText": "通过 SleepLab Alarm 的 AI 算法\n发现属于你的幸运数字",
   "luckyNumberAnalysisStep1": "正在收集运势数据…",
   "luckyNumberAnalysisStep2": "分析近期数字规律…",
   "luckyNumberAnalysisStep3": "评估出现概率…",
@@ -1809,7 +1809,7 @@
   "luckyNumberResultSubtitle": "把好运带走吧",
   "luckyNumberDisclaimer": "＊本服务仅供娱乐。数字由 AI 算法生成，仅供参考，不保证中奖。",
   "luckyNumberShareTitle": "分享幸运数字",
-  "luckyNumberShareDescription": "Fortune Alarm 分析出的幸运数字。",
+  "luckyNumberShareDescription": "SleepLab Alarm 分析出的幸运数字。",
   "luckyNumberSetLabel": "第 {label} 组",
   "@luckyNumberSetLabel": {
     "placeholders": {

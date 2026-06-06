@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fortune_alarm/services/alarm_scheduler_service.dart';
+import 'package:sleeplab_alarm/services/alarm_scheduler_service.dart';
 
 void main() {
   group('AlarmSchedulerService.calculateNextTime Tests', () {

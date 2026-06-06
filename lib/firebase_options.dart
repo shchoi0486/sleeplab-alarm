@@ -70,7 +70,7 @@ class DefaultFirebaseOptions {
     projectId: 'fortune-alarm-f1c20',
     databaseURL: 'https://fortune-alarm-f1c20-default-rtdb.asia-southeast1.firebasedatabase.app',
     storageBucket: 'fortune-alarm-f1c20.firebasestorage.app',
-    iosBundleId: 'com.seriessnap.fortuneAlarm',
+    iosBundleId: 'com.seriessnap.SleepLabAlarm',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(

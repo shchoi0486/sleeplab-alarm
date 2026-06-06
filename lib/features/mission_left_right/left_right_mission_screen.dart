@@ -10,7 +10,7 @@ import 'package:vibration/vibration.dart';
 import 'package:audioplayers/audioplayers.dart';
 
 import '../../data/models/alarm_model.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../mission/widgets/mission_success_overlay.dart';
 import '../../widgets/video_background_widget.dart';
 

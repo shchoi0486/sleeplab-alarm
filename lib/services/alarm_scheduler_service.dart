@@ -7,7 +7,7 @@ import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../data/models/alarm_model.dart';
 import '../data/models/math_difficulty.dart';
 import '../core/constants/mission_type.dart';
@@ -101,7 +101,7 @@ Future<void> alarmCallback(int id) async {
     // 상세 정보 로딩 전이라도 일단 기본 알림을 띄웁니다.
     await notificationService.showAlarmNotification(
       id: id,
-      title: l10n?.appTitle ?? 'Fortune Alarm',
+      title: l10n?.appTitle ?? 'SleepLab Alarm',
       body: l10n?.notificationWakeUpBody ?? 'Time to wake up!', // 초기 메시지 통일
       payload: 'loading_$id', // 로딩 중임을 표시
       soundName: 'morning', // 기본 사운드 (안전장치)
@@ -122,10 +122,10 @@ Future<void> alarmCallback(int id) async {
     } else {
       await FlutterForegroundTask.startService(
         serviceId: 256,
-        notificationTitle: l10n?.appTitle ?? 'Fortune Alarm',
+        notificationTitle: l10n?.appTitle ?? 'SleepLab Alarm',
         notificationText: l10n?.notificationWakeUpBody ?? 'Time to wake up!',
         notificationIcon: NotificationIcon(
-          metaDataName: 'com.seriessnap.fortune_alarm.notification_icon',
+          metaDataName: 'com.seriessnap.sleeplab_alarm.notification_icon',
         ),
         callback: startCallback,
       );
@@ -246,7 +246,7 @@ Future<void> alarmCallback(int id) async {
         // 설정된 알람 정보로 새 알림 생성 (실제 소리와 진동으로 업데이트)
         await notificationService.showAlarmNotification(
           id: id,
-          title: l10n?.appTitle ?? 'Fortune Alarm',
+          title: l10n?.appTitle ?? 'SleepLab Alarm',
           body: body,
           payload: payload,
           soundName: alarm.ringtonePath,

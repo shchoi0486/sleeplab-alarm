@@ -1,4 +1,4 @@
-package com.seriessnap.fortunealarm
+package com.seriessnap.sleeplabalarm
 
 import android.content.Context
 import android.view.LayoutInflater
@@ -11,13 +11,13 @@ import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
 import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 
-class DialogNativeAdFactory(private val context: Context) : GoogleMobileAdsPlugin.NativeAdFactory {
+class ListTileNativeAdFactory(private val context: Context) : GoogleMobileAdsPlugin.NativeAdFactory {
 
     override fun createNativeAd(nativeAd: NativeAd, customOptions: Map<String, Any>?): NativeAdView {
         val isDark = customOptions?.get("theme") == "dark"
         
         val nativeAdView = LayoutInflater.from(context)
-            .inflate(R.layout.dialog_native_ad, null) as NativeAdView
+            .inflate(R.layout.list_tile_native_ad, null) as NativeAdView
 
         with(nativeAdView) {
             // Apply colors based on Flutter theme
@@ -29,7 +29,7 @@ class DialogNativeAdFactory(private val context: Context) : GoogleMobileAdsPlugi
 
             val mediaView = findViewById<MediaView>(R.id.ad_media)
             this.mediaView = mediaView
-
+            
             val iconView = findViewById<ImageView>(R.id.ad_app_icon)
             
             // 1. 미디어 콘텐츠(영상/큰 이미지) 우선 확인

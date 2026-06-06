@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:fortune_alarm/services/ad_service.dart';
-import 'package:fortune_alarm/services/cookie_service.dart';
+import 'package:sleeplab_alarm/services/ad_service.dart';
+import 'package:sleeplab_alarm/services/cookie_service.dart';
 
 mixin FortuneAccessMixin<T extends StatefulWidget> on State<T> {
   final CookieService _cookieService = CookieService();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import 'package:fortune_alarm/providers/theme_provider.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/providers/theme_provider.dart';
 import '../../../data/models/mission_model.dart';
 import '../water/providers/water_provider.dart';
 import '../supplement/providers/supplement_provider.dart';

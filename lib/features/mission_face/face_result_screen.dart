@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
-import 'package:fortune_alarm/features/fortune/mixins/fortune_access_mixin.dart';
-import 'package:fortune_alarm/services/cookie_service.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/features/fortune/mixins/fortune_access_mixin.dart';
+import 'package:sleeplab_alarm/services/cookie_service.dart';
 import 'package:flutter_ringtone_player/flutter_ringtone_player.dart';
 import '../../services/notification_service.dart';
 import '../../services/alarm_scheduler_service.dart';

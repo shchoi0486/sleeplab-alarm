@@ -1,6 +1,6 @@
 {
   "@@locale": "ja",
-  "appTitle": "Fortune Alarm",
+  "appTitle": "SleepLab Alarm",
   "morningGreeting": "おはようございます！素敵な一日を始めましょう。",
   "missionWakeUp": "起床ミッション",
   "missionSupplement": "サプリメント摂取",
@@ -481,7 +481,7 @@
   "supportSection": "サポート",
   "rateApp": "アプリを評価する",
   "shareWithFriends": "友達に共有する",
-  "shareAppMessage": "幸運のアラーム 'Fortune Alarm' を使ってみてください！毎朝, 運勢と一緒に爽やかに起きられます。 https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm",
+  "shareAppMessage": "幸運のアラーム 'SleepLab Alarm' を使ってみてください！毎朝, 運勢と一緒に爽やかに起きられます。 https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm",
   "locationPermissionRequiredWeather": "天気情報を取得するには位置情報の権限が必要です。",
   "turnOnLocationService": "位置情報サービスをオンにしてください",
   "checkWeatherLocationRequired": "天気の確認に位置情報が必要",

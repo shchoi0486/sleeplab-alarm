@@ -7,7 +7,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../data/models/alarm_model.dart';
 import '../data/models/math_difficulty.dart';
 import '../data/models/mission_model.dart';
@@ -111,7 +111,7 @@ class NotificationService {
   }
 
   // 알림 그룹화를 위한 키
-  static const String _groupKey = 'com.fortunealarm.NOTIFICATION_GROUP';
+  static const String _groupKey = 'com.SleepLabAlarm.NOTIFICATION_GROUP';
   static const int _summaryId = 0; // Android 그룹 요약 알림용 ID
 
   Future<void> init(

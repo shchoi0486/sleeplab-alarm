@@ -1,4 +1,4 @@
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 import '../models/saju_data.dart';
 import '../models/saju_profile.dart';
 import 'saju_service.dart';

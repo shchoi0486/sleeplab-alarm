@@ -9,7 +9,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Fortune Alarm';
+  String get appTitle => 'SleepLab Alarm';
 
   @override
   String get morningGreeting =>
@@ -1309,7 +1309,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareAppMessage =>
-      'Попробуйте \'Fortune Alarm\'! Просыпайтесь каждое утро со своим прогнозом на день. https://play.google.com/store/apps/details?id=com.seriessnap.fortunealarm';
+      'Попробуйте \'SleepLab Alarm\'! Просыпайтесь каждое утро со своим прогнозом на день. https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm';
 
   @override
   String get locationPermissionRequiredWeather =>
@@ -2211,7 +2211,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get feedbackDescription =>
-      'Расскажите о неудобствах или предложениях при использовании Fortune Alarm.\\nВаш отзыв помогает сделать приложение лучше.';
+      'Расскажите о неудобствах или предложениях при использовании SleepLab Alarm.\\nВаш отзыв помогает сделать приложение лучше.';
 
   @override
   String get reportCopyright => 'Сообщить о нарушении авторских прав';
@@ -2225,7 +2225,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get privacyPolicy =>
-      'Условия и конфиденциальность\\n\\n1. Общие положения\\n\\nСтатья 1 (Цель)\\nЭти условия определяют правила использования приложения «Fortune Alarm» (далее — «Сервис»), а также права и обязанности пользователя и разработчика.\\n\\nСтатья 2 (Конфиденциальность)\\n1) Приложение не требует регистрации и не хранит персональные данные на сервере.\\n2) Данные (будильники, миссии, история печенек и т.п.) сохраняются локально на устройстве.\\n3) Разрешения используются только для работы функций: уведомления, точный будильник/исключение оптимизации батареи, показ поверх других приложений, камера (только для миссии с фото).\\n\\nСтатья 3 (Реклама)\\nСервис может показывать рекламу (Google AdMob). Идентификатор рекламы может использоваться для персонализации.\\n\\nСтатья 4 (Удаление данных)\\nПри удалении приложения все локальные данные удаляются и не подлежат восстановлению.\\n\\nКонтакты: seriessnap.co@gmail.com';
+      'Условия и конфиденциальность\\n\\n1. Общие положения\\n\\nСтатья 1 (Цель)\\nЭти условия определяют правила использования приложения «SleepLab Alarm» (далее — «Сервис»), а также права и обязанности пользователя и разработчика.\\n\\nСтатья 2 (Конфиденциальность)\\n1) Приложение не требует регистрации и не хранит персональные данные на сервере.\\n2) Данные (будильники, миссии, история печенек и т.п.) сохраняются локально на устройстве.\\n3) Разрешения используются только для работы функций: уведомления, точный будильник/исключение оптимизации батареи, показ поверх других приложений, камера (только для миссии с фото).\\n\\nСтатья 3 (Реклама)\\nСервис может показывать рекламу (Google AdMob). Идентификатор рекламы может использоваться для персонализации.\\n\\nСтатья 4 (Удаление данных)\\nПри удалении приложения все локальные данные удаляются и не подлежат восстановлению.\\n\\nКонтакты: seriessnap.co@gmail.com';
 
   @override
   String get alarmOptimization => 'Оптимизация будильника';
@@ -4243,11 +4243,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noticeLabel => 'Объявления';
 
   @override
-  String get notice1Title => 'Запуск Fortune Alarm';
+  String get notice1Title => 'Запуск SleepLab Alarm';
 
   @override
   String get notice1Content =>
-      'Здравствуйте! Fortune Alarm официально запущен.\\n\\nНачинайте каждое утро с проверки своей удачи и заряжайтесь позитивом на весь день!\\nМы продолжим радовать вас новыми функциями.\\n\\nСпасибо, что вы с нами.';
+      'Здравствуйте! SleepLab Alarm официально запущен.\\n\\nНачинайте каждое утро с проверки своей удачи и заряжайтесь позитивом на весь день!\\nМы продолжим радовать вас новыми функциями.\\n\\nСпасибо, что вы с нами.';
 
   @override
   String get notice2Title => 'Обновление версии 1.0.0';

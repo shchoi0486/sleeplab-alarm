@@ -1,4 +1,4 @@
-import 'package:fortune_alarm/l10n/app_localizations.dart';
+import 'package:sleeplab_alarm/l10n/app_localizations.dart';
 
 class TojeongMonthlyData {
   static String getMonthlySpecial(AppLocalizations l10n, int month, int index) {
