@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 void main() {
-  final dir = Directory('c:/Snap Alarm/lib/l10n');
+  final dir = Directory('c:/SleepLab Alarm/lib/l10n');
   final files = dir.listSync().where((f) => f.path.endsWith('.arb'));
   
   for (var file in files) {

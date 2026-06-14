@@ -28,7 +28,7 @@ final themeProvider = StateNotifierProvider<ThemeNotifier, ThemeState>((ref) {
 });
 
 class ThemeNotifier extends StateNotifier<ThemeState> {
-  ThemeNotifier() : super(ThemeState(themeMode: ThemeMode.light, primaryColor: const Color(0xFFF97316))) {
+  ThemeNotifier() : super(ThemeState(themeMode: ThemeMode.dark, primaryColor: const Color(0xFFF97316))) {
     _loadTheme();
   }
 
@@ -38,9 +38,9 @@ class ThemeNotifier extends StateNotifier<ThemeState> {
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     
-    // Theme Mode
+    // Theme Mode (Default is dark)
     final themeString = prefs.getString(_themeKey);
-    ThemeMode mode = ThemeMode.light;
+    ThemeMode mode = ThemeMode.dark;
     if (themeString == 'light') {
       mode = ThemeMode.light;
     } else if (themeString == 'dark') {

@@ -298,14 +298,14 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
           ),
         ),
           
-          // Bottom Actions - 한 줄로 지금 취침하기(왼쪽) + +(오른쪽)
+          // Bottom Actions - 지금 취침하기(강조) + +(보조)
           Positioned(
             bottom: 16,
             left: 16,
             right: 16,
             child: Row(
               children: [
-                // 지금 취침하기 버튼 - 두드러운 왼쪽 배너
+                // 지금 취침하기 - 강조 버튼
                 Expanded(
                   child: GestureDetector(
                     onTap: () async {
@@ -356,12 +356,12 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
                       );
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            primaryColor.withOpacity(0.9),
                             primaryColor,
+                            primaryColor.withOpacity(0.7),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -377,34 +377,38 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> {
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
                             Icons.bedtime_rounded,
                             color: Colors.white,
-                            size: 24,
+                            size: 22,
                           ),
-                          const SizedBox(width: 10),
-                          const Text(
-                            '지금 취침하기',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              '지금 취침하기',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 4),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Text(
                               'Sleep',
                               style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 11,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

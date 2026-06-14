@@ -65,7 +65,8 @@ class SleepScreen extends ConsumerStatefulWidget {
   ConsumerState<SleepScreen> createState() => _SleepScreenState();
 }
 
-class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProviderStateMixin {
+class _SleepScreenState extends ConsumerState<SleepScreen>
+    with SingleTickerProviderStateMixin {
   final SleepLabService _sleepLabService = SleepLabService();
   final AudioPlayer _previewPlayer = AudioPlayer();
   Future<List<SleepThemeContent>>? _themesFuture;
@@ -115,18 +116,25 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF07111F) : const Color(0xFFF4F8FC),
         body: SafeArea(
           bottom: false,
           child: FutureBuilder<List<SleepThemeContent>>(
             future: _themesFuture,
             builder: (context, snapshot) {
               final themes = snapshot.data ?? const <SleepThemeContent>[];
-              
-              final soundThemes = themes.where((t) => t.category == 'Sound' || t.category == 'Silent' || t.category.isEmpty).toList();
-              final musicThemes = themes.where((t) => t.category == 'Music').toList();
-              final mixThemes = themes.where((t) => t.category == 'Mix').toList();
-              final storyThemes = themes.where((t) => t.category == 'Story').toList();
+
+              final soundThemes = themes
+                  .where((t) =>
+                      t.category == 'Sound' ||
+                      t.category == 'Silent' ||
+                      t.category.isEmpty)
+                  .toList();
+              final musicThemes =
+                  themes.where((t) => t.category == 'Music').toList();
+              final mixThemes =
+                  themes.where((t) => t.category == 'Mix').toList();
+              final storyThemes =
+                  themes.where((t) => t.category == 'Story').toList();
 
               if (soundThemes.isEmpty && themes.isNotEmpty) {
                 soundThemes.addAll(themes);
@@ -136,14 +144,14 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                     child: Text(
-                      '탐험',
+                      '수면',
                       style: TextStyle(
-                        fontSize: 26,
+                        fontSize: 24,
                         fontWeight: FontWeight.w800,
                         color: isDark ? Colors.white : const Color(0xFF0F172A),
-                        letterSpacing: -0.7,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ),
@@ -151,7 +159,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                     controller: _tabController,
                     isScrollable: false,
                     labelColor: isDark ? Colors.white : Colors.black,
-                    unselectedLabelColor: isDark ? Colors.white54 : Colors.black54,
+                    unselectedLabelColor:
+                        isDark ? Colors.white54 : Colors.black54,
                     indicatorColor: const Color(0xFFFFD60A),
                     indicatorWeight: 3,
                     tabs: const [
@@ -165,10 +174,24 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                     child: TabBarView(
                       controller: _tabController,
                       children: [
-                        _buildCategoryTab(soundThemes, isDark, session, nextAlarmLabel, '수면을 위한 소리', '100 종류 이상의 수면 보조 사운드와 화이트 노이즈를 즐기세요'),
-                        _buildCategoryTab(musicThemes, isDark, session, nextAlarmLabel, '음악', '여러분을 위해 특별히 주의해서 설계한 치유의 곡입니다'),
-                        _buildCategoryTab(mixThemes, isDark, session, nextAlarmLabel, '혼합', '깊은 휴식을 위해 조합되었습니다'),
-                        _buildCategoryTab(storyThemes, isDark, session, nextAlarmLabel, '스토리', '편안한 밤을 위한 잠자리 이야기'),
+                        _buildCategoryTab(
+                            soundThemes,
+                            isDark,
+                            session,
+                            nextAlarmLabel,
+                            '수면을 위한 소리',
+                            '100 종류 이상의 수면 보조 사운드와 화이트 노이즈를 즐기세요'),
+                        _buildCategoryTab(
+                            musicThemes,
+                            isDark,
+                            session,
+                            nextAlarmLabel,
+                            '음악',
+                            '여러분을 위해 특별히 주의해서 설계한 치유의 곡입니다'),
+                        _buildCategoryTab(mixThemes, isDark, session,
+                            nextAlarmLabel, '혼합', '깊은 휴식을 위해 조합되었습니다'),
+                        _buildCategoryTab(storyThemes, isDark, session,
+                            nextAlarmLabel, '스토리', '편안한 밤을 위한 잠자리 이야기'),
                       ],
                     ),
                   ),
@@ -181,7 +204,13 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
     );
   }
 
-  Widget _buildCategoryTab(List<SleepThemeContent> themes, bool isDark, SleepSessionState session, String nextAlarmLabel, String title, String subtitle) {
+  Widget _buildCategoryTab(
+      List<SleepThemeContent> themes,
+      bool isDark,
+      SleepSessionState session,
+      String nextAlarmLabel,
+      String title,
+      String subtitle) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
       children: [
@@ -216,7 +245,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
               crossAxisCount: 2,
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
-              childAspectRatio: 0.79,
+              childAspectRatio: 0.78,
             ),
             itemBuilder: (context, index) {
               final theme = themes[index];
@@ -244,7 +273,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
 
       DateTime candidate;
       if (alarm.repeatDays.any((day) => day)) {
-        candidate = DateTime(now.year, now.month, now.day, alarm.time.hour, alarm.time.minute);
+        candidate = DateTime(
+            now.year, now.month, now.day, alarm.time.hour, alarm.time.minute);
         final currentWeekdayIndex = now.weekday - 1;
         var startOffset = 0;
         if (candidate.isBefore(now)) startOffset = 1;
@@ -272,7 +302,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
     return nextAlarm;
   }
 
-  Future<void> _handleThemeTap(SleepThemeContent theme, String nextAlarmLabel) async {
+  Future<void> _handleThemeTap(
+      SleepThemeContent theme, String nextAlarmLabel) async {
     if (!theme.isUnlocked) {
       await _showUnlockSheet(theme);
       return;
@@ -306,7 +337,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
     try {
       await _previewPlayer.play(AssetSource(assetPath), volume: 0.88);
       if (theme.previewSeconds > 0) {
-        _previewStopTimer = Timer(Duration(seconds: theme.previewSeconds), () async {
+        _previewStopTimer =
+            Timer(Duration(seconds: theme.previewSeconds), () async {
           await _previewPlayer.stop();
           if (mounted) {
             setState(() {
@@ -332,7 +364,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
       isScrollControlled: true,
       builder: (context) {
         return Container(
-          padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + MediaQuery.of(context).padding.bottom),
+          padding: EdgeInsets.fromLTRB(
+              20, 18, 20, 20 + MediaQuery.of(context).padding.bottom),
           decoration: BoxDecoration(
             color: isDark ? const Color(0xFF1E40AF) : const Color(0xFF3157F2),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
@@ -358,18 +391,23 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
               const SizedBox(height: 18),
               ClipRRect(
                 borderRadius: BorderRadius.circular(22),
-                child: Image.asset(theme.imageAsset, height: 180, width: 180, fit: BoxFit.cover),
+                child: Image.asset(theme.imageAsset,
+                    height: 180, width: 180, fit: BoxFit.cover),
               ),
               const SizedBox(height: 14),
               Text(
                 theme.title,
-                style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 10),
               const Text(
                 '광고를 보면 이 테마만 1일 동안 무료로 사용할 수 있고,\n구독 사용자는 모든 사운드 잠금이 즉시 해제됩니다.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.6),
+                style:
+                    TextStyle(color: Colors.white70, fontSize: 15, height: 1.6),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -383,7 +421,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                         if (!mounted) return;
                         _reloadThemes();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${theme.title} 테마가 1일 동안 열렸습니다.')),
+                          SnackBar(
+                              content: Text('${theme.title} 테마가 1일 동안 열렸습니다.')),
                         );
                       },
                     );
@@ -394,7 +433,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                     foregroundColor: Colors.white,
                     side: BorderSide(color: Colors.white.withOpacity(0.32)),
                     minimumSize: const Size.fromHeight(56),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22)),
                   ),
                 ),
               ),
@@ -407,7 +447,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                     await Navigator.push(
                       this.context,
                       MaterialPageRoute(
-                        builder: (_) => const FortunePassScreen(initialTabIndex: 1),
+                        builder: (_) =>
+                            const FortunePassScreen(initialTabIndex: 1),
                       ),
                     );
                     if (!mounted) return;
@@ -417,7 +458,8 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                     backgroundColor: const Color(0xFFFF5CA8),
                     foregroundColor: Colors.white,
                     minimumSize: const Size.fromHeight(58),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(22)),
                   ),
                   child: const Text(
                     '모든 사운드 잠금 해제',
@@ -520,27 +562,36 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: theme.benefits.map((benefit) => _buildPill(benefit, isDark)).toList(),
+                  children: theme.benefits
+                      .map((benefit) => _buildPill(benefit, isDark))
+                      .toList(),
                 ),
               ],
               const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     Navigator.pop(context);
-                    _startSleepSession(
+                    await _startSleepSession(
                       context: this.context,
                       ref: ref,
                       theme: theme,
                       nextAlarmLabel: nextAlarmLabel,
                     );
+
+                    if (mounted) {
+                      setState(() {
+                        _themesFuture = _sleepLabService.loadThemes();
+                      });
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF5EEAD4),
                     foregroundColor: const Color(0xFF042F2E),
                     minimumSize: const Size.fromHeight(56),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)),
                   ),
                   child: const Text(
                     '이 테마로 수면 시작',
@@ -552,24 +603,58 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton(
-                  onPressed: () {
+                  onPressed: () async {
                     Navigator.pop(context);
-                    _startSleepSession(
-                      context: this.context,
-                      ref: ref,
-                      theme: theme.copyWith(),
-                      nextAlarmLabel: nextAlarmLabel,
+
+                    final result = await Navigator.push(
+                      this.context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            ThemeMixDetailScreen(theme: theme),
+                      ),
                     );
+
+                    if (result != null && result is Map && mounted) {
+                      final updatedTheme = result['theme'] as SleepThemeContent;
+                      final mixes =
+                          (result['mixes'] as List<dynamic>?)?.cast<String>() ??
+                              [];
+
+                      // 믹스를 저장했으므로, 탭의 내용을 새로고침
+                      setState(() {
+                        _themesFuture = _sleepLabService.loadThemes();
+                      });
+
+                      await _startSleepSession(
+                        context: this.context,
+                        ref: ref,
+                        theme: updatedTheme,
+                        nextAlarmLabel: nextAlarmLabel,
+                        initialMixIds: mixes,
+                      );
+
+                      // 수면 세션에서 돌아왔을 때도 목록 새로고침
+                      setState(() {
+                        _themesFuture = _sleepLabService.loadThemes();
+                      });
+                    }
                   },
                   style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
-                    side: BorderSide(color: isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    minimumSize: const Size.fromHeight(56),
+                    backgroundColor: isDark
+                        ? const Color(0xFF1E293B)
+                        : const Color(0xFFF1F5F9),
+                    side: BorderSide(
+                        color:
+                            isDark ? Colors.white24 : const Color(0xFFCBD5E1)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)),
                   ),
                   child: Text(
-                    '테마 유지한 채 수면 모드 진입',
+                    '이 테마에 효과음 섞기',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
+                      fontSize: 16,
                       color: isDark ? Colors.white : const Color(0xFF0F172A),
                     ),
                   ),
@@ -587,19 +672,20 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
     required WidgetRef ref,
     required SleepThemeContent theme,
     required String nextAlarmLabel,
+    List<String> initialMixIds = const [],
   }) async {
     await _previewPlayer.stop();
     await _sleepLabService.saveSleepSessionStart(theme);
     ref.read(sleepSessionProvider.notifier).state = SleepSessionState(
-          isActive: true,
-          themeName: theme.title,
-          imagePath: theme.imageAsset,
-          soundPath: theme.audioAsset,
-          category: theme.category,
-          ambienceLabel: theme.ambienceLabel,
-          snoreAnalysisEnabled: true,
-          startedAt: DateTime.now(),
-        );
+      isActive: true,
+      themeName: theme.title,
+      imagePath: theme.imageAsset,
+      soundPath: theme.audioAsset,
+      category: theme.category,
+      ambienceLabel: theme.ambienceLabel,
+      snoreAnalysisEnabled: true,
+      startedAt: DateTime.now(),
+    );
 
     if (!mounted) return;
     await Navigator.of(context).push(
@@ -610,6 +696,7 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
           videoPath: theme.videoAsset,
           ambienceLabel: theme.ambienceLabel,
           nextAlarmLabel: nextAlarmLabel,
+          initialMixIds: initialMixIds,
         ),
       ),
     );
@@ -635,27 +722,132 @@ class _SleepScreenState extends ConsumerState<SleepScreen> with SingleTickerProv
 }
 
 const List<Map<String, dynamic>> _sharedMixOptions = [
-  {'id': 'night_crickets', 'label': '귀뚜라미', 'icon': Icons.bug_report, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'},
-  {'id': 'rain_thunder', 'label': '비와 뇌우', 'icon': Icons.thunderstorm, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'},
-  {'id': 'leaves', 'label': '나뭇잎', 'icon': Icons.eco, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, // 더미
-  {'id': 'rain_drop', 'label': '빗방울', 'icon': Icons.water_drop, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'underwater', 'label': '해저', 'icon': Icons.scuba_diving, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'river', 'label': '강', 'icon': Icons.water, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'wave', 'label': '물결', 'icon': Icons.waves, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'bird', 'label': '새소리', 'icon': Icons.flutter_dash, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'fire', 'label': '불', 'icon': Icons.local_fire_department, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'ocean', 'label': '파도', 'icon': Icons.tsunami, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'snow', 'label': '눈', 'icon': Icons.ac_unit, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'bell', 'label': '벨소리', 'icon': Icons.notifications_active, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'piano', 'label': '피아노', 'icon': Icons.piano, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'owl', 'label': '부엉이', 'icon': Icons.visibility, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'chat', 'label': '수다', 'icon': Icons.record_voice_over, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'clock', 'label': '초침', 'icon': Icons.access_time, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'cafe', 'label': '카페', 'icon': Icons.local_cafe, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'apple', 'label': '사과', 'icon': Icons.apple, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'keyboard', 'label': '키보드', 'icon': Icons.keyboard, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'}, 
-  {'id': 'train', 'label': '기차', 'icon': Icons.train, 'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'}, 
-  {'id': 'grass_bug', 'label': '풀벌레', 'icon': Icons.grass, 'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'},
+  {
+    'id': 'night_crickets',
+    'label': '귀뚜라미',
+    'icon': Icons.bug_report,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'rain_thunder',
+    'label': '비와 뇌우',
+    'icon': Icons.thunderstorm,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'leaves',
+    'label': '나뭇잎',
+    'icon': Icons.eco,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  }, // 더미
+  {
+    'id': 'rain_drop',
+    'label': '빗방울',
+    'icon': Icons.water_drop,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'underwater',
+    'label': '해저',
+    'icon': Icons.scuba_diving,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'river',
+    'label': '강',
+    'icon': Icons.water,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'wave',
+    'label': '물결',
+    'icon': Icons.waves,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'bird',
+    'label': '새소리',
+    'icon': Icons.flutter_dash,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'fire',
+    'label': '불',
+    'icon': Icons.local_fire_department,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'ocean',
+    'label': '파도',
+    'icon': Icons.tsunami,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'snow',
+    'label': '눈',
+    'icon': Icons.ac_unit,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'bell',
+    'label': '벨소리',
+    'icon': Icons.notifications_active,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'piano',
+    'label': '피아노',
+    'icon': Icons.piano,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'owl',
+    'label': '부엉이',
+    'icon': Icons.visibility,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'chat',
+    'label': '수다',
+    'icon': Icons.record_voice_over,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'clock',
+    'label': '초침',
+    'icon': Icons.access_time,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'cafe',
+    'label': '카페',
+    'icon': Icons.local_cafe,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'apple',
+    'label': '사과',
+    'icon': Icons.apple,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'keyboard',
+    'label': '키보드',
+    'icon': Icons.keyboard,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
+  {
+    'id': 'train',
+    'label': '기차',
+    'icon': Icons.train,
+    'asset': 'assets/sounds/sleep/sound/free_rain_and_thunder.mp3'
+  },
+  {
+    'id': 'grass_bug',
+    'label': '풀벌레',
+    'icon': Icons.grass,
+    'asset': 'assets/sounds/sleep/sound/free_night_crickets.mp3'
+  },
 ];
 
 class ThemeMixDetailScreen extends StatefulWidget {
@@ -669,15 +861,38 @@ class ThemeMixDetailScreen extends StatefulWidget {
 class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
   bool _isPlaying = true;
   final AudioPlayer _audioPlayer = AudioPlayer();
-  
+
   // 믹스 효과음을 위한 추가 오디오 플레이어들
   final Map<String, AudioPlayer> _mixPlayers = {};
-  
+
   // 현재 선택된 믹스 효과음 상태
   final Set<String> _selectedMixes = {};
-  
+
   // 개별 믹스 볼륨 상태
   final Map<String, double> _mixVolumes = {};
+
+  final SleepLabService _sleepLabService = SleepLabService();
+
+  final List<String> _categories = ['모두', '자연', '동물', '멜로디', 'ASMR', '명상'];
+
+  late final Map<String, List<String>> _categoryMap = {
+    '모두': _sharedMixOptions.map((e) => e['id'] as String).toList(),
+    '자연': [
+      'rain_thunder',
+      'rain_drop',
+      'river',
+      'wave',
+      'fire',
+      'ocean',
+      'snow',
+      'underwater',
+      'leaves'
+    ],
+    '동물': ['night_crickets', 'bird', 'owl', 'grass_bug'],
+    '멜로디': ['bell'],
+    'ASMR': ['piano', 'chat', 'clock', 'cafe', 'apple', 'keyboard', 'train'],
+    '명상': ['bird', 'fire', 'ocean', 'piano'],
+  };
 
   @override
   void initState() {
@@ -700,6 +915,7 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
   }
 
   Future<void> _toggleMix(String id, String assetPath) async {
+    if (!_selectedMixes.contains(id) && _selectedMixes.length >= 8) return;
     setState(() {
       if (_selectedMixes.contains(id)) {
         _selectedMixes.remove(id);
@@ -715,15 +931,15 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
     if (!_mixPlayers.containsKey(id)) {
       _mixPlayers[id] = AudioPlayer();
     }
-    
+
     try {
       final path = assetPath.replaceFirst('assets/', '');
       await _configureSleepAudioPlayer(_mixPlayers[id]!);
       await _mixPlayers[id]!.setReleaseMode(ReleaseMode.loop);
-      
+
       _mixVolumes[id] ??= 0.4;
       await _mixPlayers[id]!.setVolume(_mixVolumes[id]!);
-      
+
       await _mixPlayers[id]!.play(AssetSource(path));
     } catch (e) {
       debugPrint('Error playing mix $id: $e');
@@ -766,12 +982,14 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
               children: [
                 // 상단 헤더 및 플레이어 컨트롤
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16.0, vertical: 16.0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 32),
+                        icon: const Icon(Icons.keyboard_arrow_down,
+                            color: Colors.white, size: 32),
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 8),
@@ -781,12 +999,18 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                           children: [
                             Text(
                               widget.theme.title,
-                              style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              widget.theme.category.isNotEmpty ? widget.theme.category : '프리셋',
-                              style: const TextStyle(color: Colors.white70, fontSize: 14),
+                              widget.theme.category.isNotEmpty
+                                  ? widget.theme.category
+                                  : '프리셋',
+                              style: const TextStyle(
+                                  color: Colors.white70, fontSize: 14),
                             ),
                           ],
                         ),
@@ -795,7 +1019,10 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                       Row(
                         children: [
                           IconButton(
-                            icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 28),
+                            icon: Icon(
+                                _isPlaying ? Icons.pause : Icons.play_arrow,
+                                color: Colors.white,
+                                size: 28),
                             onPressed: () {
                               setState(() => _isPlaying = !_isPlaying);
                               if (_isPlaying) {
@@ -806,7 +1033,8 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                             },
                           ),
                           IconButton(
-                            icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                            icon: const Icon(Icons.close,
+                                color: Colors.white, size: 28),
                             onPressed: () => Navigator.pop(context),
                           ),
                         ],
@@ -817,11 +1045,13 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                 // 활성화된 믹스 바
                 if (_selectedMixes.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0, vertical: 8.0),
                     child: GestureDetector(
                       onTap: _showVolumeControlSheet,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.15),
                           borderRadius: BorderRadius.circular(16),
@@ -830,7 +1060,9 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                           children: [
                             Text(
                               '${_selectedMixes.length} 소리',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
@@ -838,17 +1070,22 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
                                   children: _selectedMixes.map((id) {
-                                    final option = _sharedMixOptions.firstWhere((opt) => opt['id'] == id, orElse: () => {});
-                                    if (option.isEmpty) return const SizedBox.shrink();
+                                    final option = _sharedMixOptions.firstWhere(
+                                        (opt) => opt['id'] == id,
+                                        orElse: () => {});
+                                    if (option.isEmpty)
+                                      return const SizedBox.shrink();
                                     return Padding(
                                       padding: const EdgeInsets.only(right: 12),
-                                      child: Icon(option['icon'] as IconData, color: Colors.white, size: 20),
+                                      child: Icon(option['icon'] as IconData,
+                                          color: Colors.white, size: 20),
                                     );
                                   }).toList(),
                                 ),
                               ),
                             ),
-                            const Icon(Icons.chevron_right, color: Colors.white54),
+                            const Icon(Icons.chevron_right,
+                                color: Colors.white54),
                           ],
                         ),
                       ),
@@ -860,70 +1097,88 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
                     decoration: BoxDecoration(
                       color: const Color(0xFF10192B).withOpacity(0.95),
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(32)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: ['모두', '비', '자연', '멜로디', '동물', '도시 삶'].map((cat) {
-                              final isSelected = cat == '모두';
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 24),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      cat,
-                                      style: TextStyle(
-                                        color: isSelected ? Colors.white : Colors.white54,
-                                        fontSize: 16,
-                                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    if (isSelected)
-                                      Container(
-                                        width: 16,
-                                        height: 2,
-                                        color: Colors.white,
-                                      ),
-                                  ],
+                        DefaultTabController(
+                          length: _categories.length,
+                          child: Expanded(
+                            child: Column(
+                              children: [
+                                TabBar(
+                                  isScrollable: true,
+                                  indicatorColor: const Color(0xFF5EEAD4),
+                                  indicatorWeight: 3,
+                                  labelColor: Colors.white,
+                                  unselectedLabelColor: Colors.white54,
+                                  labelStyle: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800),
+                                  unselectedLabelStyle: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600),
+                                  dividerColor: Colors.transparent,
+                                  tabAlignment: TabAlignment.start,
+                                  tabs: _categories
+                                      .map((cat) => Tab(text: cat))
+                                      .toList(),
                                 ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Expanded(
-                          child: GridView.builder(
-                            padding: const EdgeInsets.only(bottom: 24), // 추가 패딩
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 4,
-                              mainAxisSpacing: 24,
-                              crossAxisSpacing: 12,
-                              childAspectRatio: 0.75,
-                            ),
-                            itemCount: _sharedMixOptions.length,
-                            itemBuilder: (context, index) {
-                              final option = _sharedMixOptions[index];
-                              final id = option['id'] as String;
-                              final isSelected = _selectedMixes.contains(id);
+                                const SizedBox(height: 16),
+                                Expanded(
+                                  child: TabBarView(
+                                    children: _categories.map((cat) {
+                                      final items = _categoryMap[cat] ?? [];
+                                      if (items.isEmpty) {
+                                        return const Center(
+                                            child: Text('해당 카테고리의 사운드가 없습니다.',
+                                                style: TextStyle(
+                                                    color: Colors.white54)));
+                                      }
+                                      return GridView.builder(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 16),
+                                        gridDelegate:
+                                            const SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 4,
+                                          mainAxisSpacing: 24,
+                                          crossAxisSpacing: 12,
+                                          childAspectRatio: 0.7,
+                                        ),
+                                        itemCount: items.length,
+                                        itemBuilder: (context, index) {
+                                          final id = items[index];
+                                          final option =
+                                              _sharedMixOptions.firstWhere(
+                                                  (opt) => opt['id'] == id,
+                                                  orElse: () => {});
+                                          if (option.isEmpty)
+                                            return const SizedBox.shrink();
 
-                              return GestureDetector(
-                                onTap: () => _toggleMix(id, option['asset'] as String),
-                                child: _buildMixIconItem(
-                                  option['icon'] as IconData,
-                                  option['label'] as String,
-                                  isSelected,
+                                          final isSelected =
+                                              _selectedMixes.contains(id);
+
+                                          return GestureDetector(
+                                            onTap: () => _toggleMix(
+                                                id, option['asset'] as String),
+                                            child: _buildMixIconItem(
+                                              option['icon'] as IconData,
+                                              option['label'] as String,
+                                              isSelected,
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
                                 ),
-                              );
-                            },
+                              ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        // 하단 버튼
                         SafeArea(
                           top: false,
                           child: Row(
@@ -936,26 +1191,36 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.white,
                                     foregroundColor: Colors.black,
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(24)),
                                   ),
-                                  child: const Text('다른 이름으로 저장', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                                  child: const Text('다른 이름으로 저장',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15)),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: ElevatedButton(
                                   onPressed: () async {
-                                    final mixName = '${widget.theme.title} 믹스';
-                                    await SleepLabService().saveCustomMix(
+                                    final mixName = await _sleepLabService
+                                        .buildUniqueCustomMixTitle(
+                                            '${widget.theme.title} 믹스');
+                                    await _sleepLabService.saveCustomMix(
                                       title: mixName,
                                       baseTheme: widget.theme,
                                       mixIds: _selectedMixes.toList(),
                                       volumes: _mixVolumes,
                                     );
                                     if (mounted) {
+                                      final customTheme =
+                                          _buildCustomTheme(mixName);
                                       Navigator.pop(context, {
-                                        'theme': widget.theme,
+                                        'theme': customTheme,
                                         'mixes': _selectedMixes.toList(),
                                         'volumes': _mixVolumes,
                                       });
@@ -964,10 +1229,16 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF4C58D2),
                                     foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(vertical: 16),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(24)),
                                   ),
-                                  child: const Text('저장', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                  child: const Text('저장',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16)),
                                 ),
                               ),
                             ],
@@ -992,15 +1263,18 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
       builder: (context) {
         return AlertDialog(
           backgroundColor: const Color(0xFF1C2236),
-          title: const Text('다른 이름으로 저장', style: TextStyle(color: Colors.white)),
+          title:
+              const Text('다른 이름으로 저장', style: TextStyle(color: Colors.white)),
           content: TextField(
             controller: controller,
             style: const TextStyle(color: Colors.white),
             decoration: const InputDecoration(
               hintText: '믹스 이름을 입력하세요',
               hintStyle: TextStyle(color: Colors.white54),
-              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
-              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white)),
+              enabledBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.white24)),
+              focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: Colors.white)),
             ),
           ),
           actions: [
@@ -1010,7 +1284,9 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, controller.text),
-              child: const Text('저장', style: TextStyle(color: Color(0xFF4C58D2), fontWeight: FontWeight.bold)),
+              child: const Text('저장',
+                  style: TextStyle(
+                      color: Color(0xFF4C58D2), fontWeight: FontWeight.bold)),
             ),
           ],
         );
@@ -1018,15 +1294,17 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
     );
 
     if (title != null && title.trim().isNotEmpty) {
-      await SleepLabService().saveCustomMix(
-        title: title.trim(),
+      final customMixTitle = title.trim();
+      await _sleepLabService.saveCustomMix(
+        title: customMixTitle,
         baseTheme: widget.theme,
         mixIds: _selectedMixes.toList(),
         volumes: _mixVolumes,
       );
       if (mounted) {
+        final customTheme = _buildCustomTheme(customMixTitle);
         Navigator.pop(context, {
-          'theme': widget.theme,
+          'theme': customTheme,
           'mixes': _selectedMixes.toList(),
           'volumes': _mixVolumes,
         });
@@ -1034,11 +1312,32 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
     }
   }
 
+  SleepThemeContent _buildCustomTheme(String title) {
+    return SleepThemeContent(
+      id: 'custom_mix_${DateTime.now().millisecondsSinceEpoch}',
+      title: title,
+      imageAsset: widget.theme.imageAsset,
+      videoAsset: widget.theme.videoAsset,
+      audioAsset: widget.theme.audioAsset,
+      isPremium: false,
+      isUnlocked: true,
+      category: 'Mix',
+      description: '커스텀 믹스',
+      ambienceLabel: title,
+      recommendedFor: '집중, 수면',
+      loopMinutes: 60,
+      previewSeconds: 12,
+      benefits: const ['수면 유도'],
+      unlockedUntil: null,
+    );
+  }
+
   Future<void> _showVolumeControlSheet() async {
     if (_selectedMixes.isEmpty) return;
 
     await showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
       backgroundColor: const Color(0xFF1C2236),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -1048,14 +1347,18 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
           builder: (context, setSheetState) {
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 12),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('수정', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                        const Text('수정',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold)),
                         Row(
                           children: [
                             TextButton(
@@ -1067,48 +1370,61 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                   }
                                 });
                               },
-                              child: const Text('다시 설정하기', style: TextStyle(color: Colors.white70, decoration: TextDecoration.underline)),
+                              child: const Text('다시 설정하기',
+                                  style: TextStyle(
+                                      color: Colors.white70,
+                                      decoration: TextDecoration.underline)),
                             ),
                             IconButton(
-                              icon: const Icon(Icons.close, color: Colors.white70),
+                              icon: const Icon(Icons.close,
+                                  color: Colors.white70),
                               onPressed: () => Navigator.pop(context),
                             ),
                           ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     Expanded(
                       child: ListView.builder(
                         shrinkWrap: true,
                         itemCount: _selectedMixes.length,
                         itemBuilder: (context, index) {
                           final mixId = _selectedMixes.elementAt(index);
-                          final option = _sharedMixOptions.firstWhere((opt) => opt['id'] == mixId, orElse: () => {});
+                          final option = _sharedMixOptions.firstWhere(
+                              (opt) => opt['id'] == mixId,
+                              orElse: () => {});
                           if (option.isEmpty) return const SizedBox.shrink();
 
                           final currentVolume = _mixVolumes[mixId] ?? 0.4;
 
                           return Padding(
-                            padding: const EdgeInsets.only(bottom: 20),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Row(
                                       children: [
-                                        Icon(option['icon'] as IconData, color: Colors.white70, size: 20),
+                                        Icon(option['icon'] as IconData,
+                                            color: Colors.white70, size: 20),
                                         const SizedBox(width: 12),
-                                        Text(option['label'] as String, style: const TextStyle(color: Colors.white, fontSize: 16)),
+                                        Text(option['label'] as String,
+                                            style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 16)),
                                       ],
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete_outline, color: Colors.white54),
+                                      icon: const Icon(Icons.delete_outline,
+                                          color: Colors.white54),
                                       onPressed: () {
                                         setSheetState(() {
-                                          _toggleMix(mixId, option['asset'] as String);
+                                          _toggleMix(
+                                              mixId, option['asset'] as String);
                                         });
                                         setState(() {}); // 배경 화면도 갱신
                                       },
@@ -1117,11 +1433,13 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                 ),
                                 Row(
                                   children: [
-                                    const Icon(Icons.volume_down, color: Colors.white54, size: 20),
+                                    const Icon(Icons.volume_down,
+                                        color: Colors.white54, size: 20),
                                     Expanded(
                                       child: SliderTheme(
                                         data: SliderTheme.of(context).copyWith(
-                                          activeTrackColor: const Color(0xFFF59E0B),
+                                          activeTrackColor:
+                                              const Color(0xFFF59E0B),
                                           inactiveTrackColor: Colors.white24,
                                           thumbColor: Colors.white,
                                           trackHeight: 4,
@@ -1139,7 +1457,8 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                                         ),
                                       ),
                                     ),
-                                    const Icon(Icons.volume_up, color: Colors.white54, size: 20),
+                                    const Icon(Icons.volume_up,
+                                        color: Colors.white54, size: 20),
                                   ],
                                 ),
                               ],
@@ -1157,9 +1476,12 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
                           backgroundColor: Colors.white,
                           foregroundColor: Colors.black,
                           padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(24)),
                         ),
-                        child: const Text('저장', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                        child: const Text('저장',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 18)),
                       ),
                     ),
                   ],
@@ -1180,25 +1502,27 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
           clipBehavior: Clip.none,
           children: [
             Container(
-              width: 56,
-              height: 56,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF3157F2) : Colors.white.withOpacity(0.1),
+                color: isSelected
+                    ? const Color(0xFF3157F2)
+                    : Colors.white.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: Colors.white, size: 24),
+              child: Icon(icon, color: Colors.white, size: 22),
             ),
             if (isSelected)
               Positioned(
                 top: 0,
-                right: -4,
+                right: -2,
                 child: Container(
                   padding: const EdgeInsets.all(2),
                   decoration: const BoxDecoration(
                     color: Colors.orange,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 12),
+                  child: const Icon(Icons.check, color: Colors.white, size: 10),
                 ),
               ),
           ],
@@ -1214,7 +1538,6 @@ class _ThemeMixDetailScreenState extends State<ThemeMixDetailScreen> {
     );
   }
 }
-
 
 class _SleepThemeCard extends StatelessWidget {
   const _SleepThemeCard({
@@ -1237,145 +1560,129 @@ class _SleepThemeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.24 : 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
-                child: Image.asset(theme.imageAsset, fit: BoxFit.cover),
-              ),
-            ),
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(26),
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withOpacity(0.08),
-                      Colors.black.withOpacity(0.62),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 12,
-              left: 12,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.38),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  theme.isPremium ? 'PREMIUM' : 'FREE',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
                 children: [
-                  if (theme.isPremium && !theme.isUnlocked)
-                    const Padding(
-                      padding: EdgeInsets.only(right: 6),
-                      child: Icon(Icons.lock_rounded, color: Color(0xFFFACC15), size: 22),
-                    ),
-                  if (isSelected)
-                    const Icon(Icons.check_circle_rounded, color: Color(0xFF5EEAD4), size: 24),
-                ],
-              ),
-            ),
-            Positioned(
-              left: 14,
-              right: 14,
-              bottom: 14,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    theme.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.6,
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      image: DecorationImage(
+                        image: AssetImage(theme.imageAsset),
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${theme.recommendedFor}\n${theme.description}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 12,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Icon(Icons.graphic_eq_rounded, color: Colors.white70, size: 16),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          '${theme.ambienceLabel} · ${theme.loopMinutes}분',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
+                  Positioned.fill(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withOpacity(0.4),
+                          ],
                         ),
                       ),
-                      GestureDetector(
-                        onTap: onPreviewTap,
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 18,
-                          ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.38),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        theme.isPremium ? 'PREMIUM' : 'FREE',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    ],
+                    ),
+                  ),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (theme.isPremium && !theme.isUnlocked)
+                          const Padding(
+                            padding: EdgeInsets.only(right: 6),
+                            child: Icon(Icons.lock_rounded,
+                                color: Color(0xFFFACC15), size: 18),
+                          ),
+                        if (isSelected)
+                          const Icon(Icons.check_circle_rounded,
+                              color: Color(0xFF5EEAD4), size: 20),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 10,
+                    right: 10,
+                    child: GestureDetector(
+                      onTap: onPreviewTap,
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            theme.title,
+            style: TextStyle(
+              color: isDark ? Colors.white : Colors.black,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              letterSpacing: -0.5,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            theme.category,
+            style: TextStyle(
+              color: isDark ? Colors.white54 : Colors.black54,
+              fontSize: 13,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
 }
-
 
 class SleepModeScreen extends StatefulWidget {
   const SleepModeScreen({
@@ -1399,13 +1706,14 @@ class SleepModeScreen extends StatefulWidget {
   State<SleepModeScreen> createState() => _SleepModeScreenState();
 }
 
-class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderStateMixin {
+class _SleepModeScreenState extends State<SleepModeScreen>
+    with TickerProviderStateMixin {
   late Timer _timer;
   DateTime _now = DateTime.now();
   bool _isLongPressing = false;
   double _currentDb = -160.0;
   final SleepLabService _sleepLabService = SleepLabService();
-  
+
   late String _themeName;
   late String _imagePath;
   late String _ambienceLabel;
@@ -1415,10 +1723,10 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
   final Map<String, AudioPlayer> _mixPlayers = {};
   List<String> _activeMixIds = [];
   VideoPlayerController? _videoPlayerController;
-  
+
   late AnimationController _breathController;
   late Animation<double> _breathAnimation;
-  
+
   late AnimationController _wakeUpController;
 
   double get _displayDb => _mapRecorderDbToUiDb(_currentDb);
@@ -1431,7 +1739,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
     _videoAsset = widget.videoPath;
     _ambienceLabel = widget.ambienceLabel;
     _activeMixIds = List.from(widget.initialMixIds);
-    
+
     _breathController = AnimationController(
       duration: const Duration(seconds: 4),
       vsync: this,
@@ -1439,20 +1747,20 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
     _breathAnimation = Tween<double>(begin: 0.98, end: 1.01).animate(
       CurvedAnimation(parent: _breathController, curve: Curves.easeInOut),
     );
-    
+
     _wakeUpController = AnimationController(
       duration: const Duration(seconds: 2),
       vsync: this,
     );
-    
+
     _wakeUpController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
         _handleWakeUp();
       }
     });
-    
+
     _initAudio();
-    
+
     _timer = Timer.periodic(_sleepDbRefreshInterval, (_) async {
       final db = await _sleepLabService.getCurrentDb();
       if (mounted) {
@@ -1467,7 +1775,8 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
   Future<void> _initAudio() async {
     final themes = await _sleepLabService.loadThemes();
     if (themes.isEmpty) return;
-    final theme = themes.firstWhere((t) => t.title == _themeName, orElse: () => themes.first);
+    final theme = themes.firstWhere((t) => t.title == _themeName,
+        orElse: () => themes.first);
     _audioAsset = theme.audioAsset;
     _videoAsset = theme.videoAsset;
 
@@ -1506,7 +1815,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
       )
         ..setLooping(true)
         ..setVolume(0.0); // 배경 영상은 소리 없음
-      
+
       try {
         await _videoPlayerController!.initialize();
         await _videoPlayerController!.play();
@@ -1542,10 +1851,12 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
     }
     _mixPlayers.clear();
 
-    final customVolumes = await _sleepLabService.getMixVolumesForCustomMix(_themeName) ?? {};
+    final customVolumes =
+        await _sleepLabService.getMixVolumesForCustomMix(_themeName) ?? {};
 
     for (final mixId in _activeMixIds) {
-      final option = _sharedMixOptions.firstWhere((opt) => opt['id'] == mixId, orElse: () => {});
+      final option = _sharedMixOptions.firstWhere((opt) => opt['id'] == mixId,
+          orElse: () => {});
       if (option.isNotEmpty) {
         final asset = option['asset'] as String;
         final player = AudioPlayer();
@@ -1555,10 +1866,10 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
           final assetPath = asset.replaceFirst('assets/', '');
           await _configureSleepAudioPlayer(player);
           await player.setReleaseMode(ReleaseMode.loop);
-          
+
           final volume = customVolumes[mixId] ?? 0.4;
           await player.setVolume(volume);
-          
+
           await player.play(AssetSource(assetPath));
         } catch (e) {
           debugPrint('Error playing mix $mixId: $e');
@@ -1604,13 +1915,14 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
     if (elapsedMinutes < 10 && mounted) {
       _isDialogShowing = true;
       _resetWakeUpGesture();
-      
+
       final shouldExit = await showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (context) => AlertDialog(
           backgroundColor: const Color(0xFF1E293B),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text(
             '분석하기엔 너무 짧음',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
@@ -1628,14 +1940,16 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF8B5CF6),
+                      backgroundColor: const Color(0xFFF59E0B),
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: () => Navigator.pop(context, false),
                     child: const Text(
                       '계속 수면 분석',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -1651,7 +1965,8 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
                       ),
                     ),
                     onPressed: () => Navigator.pop(context, true),
-                    child: const Text('지금 종료', style: TextStyle(color: Colors.white)),
+                    child: const Text('지금 종료',
+                        style: TextStyle(color: Colors.white)),
                   ),
                 ),
               ],
@@ -1684,7 +1999,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
 
   void _showSoundMusicSheet(BuildContext context) async {
     if (!context.mounted) return;
-    
+
     // 기존 오디오/비디오 일시정지 (미리듣기 시 혼선 방지)
     await _audioPlayer.pause();
     if (_videoPlayerController != null) {
@@ -1693,7 +2008,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
     for (final player in _mixPlayers.values) {
       await player.pause();
     }
-    
+
     // 전체화면 사운드 선택기로 이동
     final result = await Navigator.push(
       context,
@@ -1702,18 +2017,20 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
         fullscreenDialog: true,
       ),
     );
-    
+
     if (result != null && mounted) {
       SleepThemeContent? selectedTheme;
       List<String> selectedMixes = [];
 
       if (result is Map) {
         selectedTheme = result['theme'] as SleepThemeContent?;
-        selectedMixes = (result['mixes'] as List<dynamic>?)?.cast<String>() ?? [];
+        selectedMixes =
+            (result['mixes'] as List<dynamic>?)?.cast<String>() ?? [];
       } else if (result is SleepThemeContent) {
         selectedTheme = result;
         if (selectedTheme.id.startsWith('custom_mix_')) {
-          selectedMixes = await _sleepLabService.getMixIdsForCustomMix(selectedTheme.id);
+          selectedMixes =
+              await _sleepLabService.getMixIdsForCustomMix(selectedTheme.id);
         }
       }
 
@@ -1727,7 +2044,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
           _audioAsset = theme.audioAsset;
           _activeMixIds = selectedMixes;
         });
-        
+
         final activeSession = await _sleepLabService.getActiveSession();
         if (activeSession == null) {
           await _sleepLabService.saveSleepSessionStart(theme);
@@ -1759,7 +2076,7 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.light,
     ));
-    
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -1770,269 +2087,289 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
         child: Scaffold(
           backgroundColor: Colors.black,
           body: Stack(
-          fit: StackFit.expand,
-          children: [
-            // 배경 이미지 또는 비디오
-          if (_videoPlayerController != null && _videoPlayerController!.value.isInitialized)
-            Positioned.fill(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoPlayerController!.value.size.width,
-                  height: _videoPlayerController!.value.size.height,
-                  child: VideoPlayer(_videoPlayerController!),
+            fit: StackFit.expand,
+            children: [
+              // 배경 이미지 또는 비디오
+              if (_videoPlayerController != null &&
+                  _videoPlayerController!.value.isInitialized)
+                Positioned.fill(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _videoPlayerController!.value.size.width,
+                      height: _videoPlayerController!.value.size.height,
+                      child: VideoPlayer(_videoPlayerController!),
+                    ),
+                  ),
+                )
+              else
+                Positioned.fill(
+                  child: Image.asset(
+                    _imagePath,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              ),
-            )
-          else
-            Positioned.fill(
-              child: Image.asset(
-                _imagePath,
-                fit: BoxFit.cover,
-              ),
-            ),
-            // 이미지/비디오 어둡게 처리 (명확하게 보이도록 블러 제거)
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withOpacity(0.3),
-                      Colors.black.withOpacity(0.6),
-                    ],
+              // 이미지/비디오 어둡게 처리 (명확하게 보이도록 블러 제거)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withOpacity(0.3),
+                        Colors.black.withOpacity(0.6),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            // 전체 화면 음파 애니메이션 배경
-            Positioned.fill(
-              child: AnimatedBuilder(
-                animation: _breathController,
-                builder: (context, child) {
-                  return CustomPaint(
-                    painter: WavePainter(isFullScreen: true),
-                  );
-                },
+              // 전체 화면 음파 애니메이션 배경
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _breathController,
+                  builder: (context, child) {
+                    return CustomPaint(
+                      painter: WavePainter(isFullScreen: true),
+                    );
+                  },
+                ),
               ),
-            ),
-            // 전경 UI
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 32, 24, 18),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            const Icon(Icons.mic_rounded, color: Colors.green, size: 20),
-                            const SizedBox(width: 8),
-                            Text(
-                              '${_displayDb.toStringAsFixed(1)} dB',
-                              style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
-                            ),
-                          ],
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            _showSoundMusicSheet(context);
-                          },
-                          icon: const Icon(Icons.more_vert, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    const Spacer(flex: 1), // 위쪽 여백은 작게
-                    AnimatedBuilder(
-                      animation: _breathAnimation,
-                      builder: (context, child) {
-                        return Transform.scale(
-                          scale: _breathAnimation.value,
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  DateFormat('hh:mm').format(_now),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 80,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: -2.0,
-                                  ),
-                                ),
-                                Text(
-                                  DateFormat('a', 'ko').format(_now),
-                                  style: const TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const Spacer(flex: 3), // 아래쪽 여백은 크게 (시간을 위로 올림)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
+              // 전경 UI
+              Positioned.fill(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 32, 24, 18),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Icon(Icons.alarm, color: Colors.white54, size: 20),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  '다음 알람',
-                                  style: TextStyle(color: Colors.white70, fontSize: 14),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  widget.nextAlarmLabel,
-                                  style: const TextStyle(
-                                    color: Colors.white, 
-                                    fontSize: 16, 
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          Row(
+                            children: [
+                              const Icon(Icons.mic_rounded,
+                                  color: Colors.green, size: 20),
+                              const SizedBox(width: 8),
+                              Text(
+                                '${_displayDb.toStringAsFixed(1)} dB',
+                                style: const TextStyle(
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              _showSoundMusicSheet(context);
+                            },
+                            icon: const Icon(Icons.more_vert,
+                                color: Colors.white),
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () {
-                        _showSoundMusicSheet(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                      const Spacer(flex: 1), // 위쪽 여백은 작게
+                      AnimatedBuilder(
+                        animation: _breathAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale: _breathAnimation.value,
+                            child: Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    DateFormat('hh:mm').format(_now),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 80,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -2.0,
+                                    ),
+                                  ),
+                                  Text(
+                                    DateFormat('a', 'ko').format(_now),
+                                    style: const TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const Spacer(flex: 3), // 아래쪽 여백은 크게 (시간을 위로 올림)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 14),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.music_note_rounded, color: Colors.white54, size: 20),
-                                const SizedBox(width: 12),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      '사운드 & 음악',
-                                      style: TextStyle(color: Colors.white70, fontSize: 14),
+                            Icon(Icons.alarm, color: Colors.white54, size: 20),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '다음 알람',
+                                    style: TextStyle(
+                                        color: Colors.white70, fontSize: 14),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    widget.nextAlarmLabel,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      _themeName,
-                                      style: const TextStyle(
-                                        color: Colors.white, 
-                                        fontSize: 16, 
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                  ),
+                                ],
+                              ),
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: Colors.white54),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                    GestureDetector(
-                      onTapDown: (_) {
-                        if (!_isDialogShowing) {
-                          setState(() => _isLongPressing = true);
-                          _wakeUpController.forward();
-                        }
-                      },
-                      onTapUp: (_) {
-                        if (!_isDialogShowing) {
-                          _resetWakeUpGesture();
-                        }
-                      },
-                      onTapCancel: () {
-                        if (!_isDialogShowing) {
-                          _resetWakeUpGesture();
-                        }
-                      },
-                      child: AnimatedBuilder(
-                        animation: _wakeUpController,
-                        builder: (context, child) {
-                          return LayoutBuilder(
-                            builder: (context, constraints) {
-                              return Container(
-                                width: double.infinity,
-                                height: 64,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(32),
-                                  border: Border.all(color: Colors.white24),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(32),
-                                  child: Stack(
+                      const SizedBox(height: 12),
+                      GestureDetector(
+                        onTap: () {
+                          _showSoundMusicSheet(context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.music_note_rounded,
+                                      color: Colors.white54, size: 20),
+                                  const SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: FractionallySizedBox(
-                                          widthFactor: _wakeUpController.value,
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFF5EEAD4).withOpacity(0.4),
-                                              borderRadius: BorderRadius.circular(32),
-                                            ),
-                                          ),
-                                        ),
+                                      const Text(
+                                        '사운드 & 음악',
+                                        style: TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 14),
                                       ),
-                                      Center(
-                                        child: Text(
-                                          _wakeUpController.value > 0 ? '일어나는 중...' : '기상',
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _themeName,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
                                     ],
                                   ),
-                                ),
-                              );
-                            },
-                          );
-                        },
+                                ],
+                              ),
+                              const Icon(Icons.chevron_right_rounded,
+                                  color: Colors.white54),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      '길게 눌러서 일어나기',
-                      style: TextStyle(color: Colors.white54, fontSize: 12),
-                    ),
-                    SizedBox(height: MediaQuery.of(context).padding.bottom + 10), // 하단 여백 추가
-                  ],
+                      const SizedBox(height: 32),
+                      GestureDetector(
+                        onTapDown: (_) {
+                          if (!_isDialogShowing) {
+                            setState(() => _isLongPressing = true);
+                            _wakeUpController.forward();
+                          }
+                        },
+                        onTapUp: (_) {
+                          if (!_isDialogShowing) {
+                            _resetWakeUpGesture();
+                          }
+                        },
+                        onTapCancel: () {
+                          if (!_isDialogShowing) {
+                            _resetWakeUpGesture();
+                          }
+                        },
+                        child: AnimatedBuilder(
+                          animation: _wakeUpController,
+                          builder: (context, child) {
+                            return LayoutBuilder(
+                              builder: (context, constraints) {
+                                return Container(
+                                  width: double.infinity,
+                                  height: 64,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(32),
+                                    border: Border.all(color: Colors.white24),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(32),
+                                    child: Stack(
+                                      children: [
+                                        Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: FractionallySizedBox(
+                                            widthFactor:
+                                                _wakeUpController.value,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFF5EEAD4)
+                                                    .withOpacity(0.4),
+                                                borderRadius:
+                                                    BorderRadius.circular(32),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Center(
+                                          child: Text(
+                                            _wakeUpController.value > 0
+                                                ? '일어나는 중...'
+                                                : '기상',
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        '길게 눌러서 일어나기',
+                        style: TextStyle(color: Colors.white54, fontSize: 12),
+                      ),
+                      SizedBox(
+                          height: MediaQuery.of(context).padding.bottom +
+                              10), // 하단 여백 추가
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -2040,24 +2377,30 @@ class _SleepModeScreenState extends State<SleepModeScreen> with TickerProviderSt
 
 class WavePainter extends CustomPainter {
   final bool isFullScreen;
-  
+
   WavePainter({this.isFullScreen = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     if (isFullScreen) {
       // 몽환적인 전체 배경 음파 (수면 보조 효과) - 위로 올림
-      _drawWave(canvas, size, const Color(0xFF5EEAD4).withOpacity(0.15), 3.0, 1.2, 40, 600, -80);
-      _drawWave(canvas, size, const Color(0xFFFFD60A).withOpacity(0.10), 2.5, 0.8, 60, 800, -50);
-      _drawWave(canvas, size, const Color(0xFF8B5CF6).withOpacity(0.15), 4.0, 1.5, 30, 500, -20);
+      _drawWave(canvas, size, const Color(0xFF5EEAD4).withOpacity(0.15), 3.0,
+          1.2, 40, 600, -80);
+      _drawWave(canvas, size, const Color(0xFFFFD60A).withOpacity(0.10), 2.5,
+          0.8, 60, 800, -50);
+      _drawWave(canvas, size, const Color(0xFF8B5CF6).withOpacity(0.15), 4.0,
+          1.5, 30, 500, -20);
     } else {
       // 기존 작은 음파
-      _drawWave(canvas, size, const Color(0xFFFFD60A).withOpacity(0.8), 2.0, 2.0, 20, 500, 0);
-      _drawWave(canvas, size, const Color(0xFF5EEAD4).withOpacity(0.4), 1.5, 2.0, 15, 700, 0);
+      _drawWave(canvas, size, const Color(0xFFFFD60A).withOpacity(0.8), 2.0,
+          2.0, 20, 500, 0);
+      _drawWave(canvas, size, const Color(0xFF5EEAD4).withOpacity(0.4), 1.5,
+          2.0, 15, 700, 0);
     }
   }
-  
-  void _drawWave(Canvas canvas, Size size, Color color, double strokeWidth, double frequency, double amplitude, int speedMs, double yOffset) {
+
+  void _drawWave(Canvas canvas, Size size, Color color, double strokeWidth,
+      double frequency, double amplitude, int speedMs, double yOffset) {
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -2067,14 +2410,14 @@ class WavePainter extends CustomPainter {
     final path = Path();
     final centerY = (size.height / 2) + yOffset;
     path.moveTo(0, centerY);
-    
+
     final time = DateTime.now().millisecondsSinceEpoch / speedMs;
-    
+
     for (double i = 0; i <= size.width; i += 2) {
       final x = i / size.width * frequency * math.pi * 2;
       path.lineTo(i, centerY + math.sin(x + time) * amplitude);
     }
-    
+
     canvas.drawPath(path, paint);
   }
 
@@ -2086,17 +2429,19 @@ class FullScreenThemePicker extends ConsumerStatefulWidget {
   const FullScreenThemePicker({super.key});
 
   @override
-  ConsumerState<FullScreenThemePicker> createState() => _FullScreenThemePickerState();
+  ConsumerState<FullScreenThemePicker> createState() =>
+      _FullScreenThemePickerState();
 }
 
-class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> with SingleTickerProviderStateMixin {
+class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker>
+    with SingleTickerProviderStateMixin {
   final SleepLabService _sleepLabService = SleepLabService();
   final AudioPlayer _previewPlayer = AudioPlayer();
   Future<List<SleepThemeContent>>? _themesFuture;
   String? _playingThemeId;
   Timer? _previewStopTimer;
   late TabController _tabController;
-  
+
   String _selectedCategory = '모두';
   int _currentTabIndex = 0;
 
@@ -2129,6 +2474,130 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
     super.dispose();
   }
 
+  void _reloadThemes() {
+    setState(() {
+      _themesFuture = _sleepLabService.loadThemes();
+    });
+  }
+
+  void _showCustomMixOptions(SleepThemeContent theme) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1C2236),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                theme.title,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 18),
+              ListTile(
+                leading: const Icon(Icons.edit_rounded, color: Colors.white),
+                title: const Text('믹스 이름 수정',
+                    style: TextStyle(color: Colors.white)),
+                onTap: () {
+                  Navigator.pop(context);
+                  _showEditCustomMixDialog(theme);
+                },
+              ),
+              ListTile(
+                leading:
+                    const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                title: const Text('삭제하기', style: TextStyle(color: Colors.red)),
+                onTap: () async {
+                  Navigator.pop(context);
+                  await _deleteCustomMix(theme);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showEditCustomMixDialog(SleepThemeContent theme) async {
+    final controller = TextEditingController(text: theme.title);
+    final title = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1C2236),
+        title: const Text('믹스 이름 수정', style: TextStyle(color: Colors.white)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: const InputDecoration(
+            hintText: '새 믹스 이름',
+            hintStyle: TextStyle(color: Colors.white54),
+            enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.white24)),
+            focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.white)),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('저장',
+                style: TextStyle(
+                    color: Color(0xFF4C58D2), fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    final trimmed = title?.trim();
+    if (trimmed != null && trimmed.isNotEmpty && trimmed != theme.title) {
+      await _sleepLabService.updateCustomMix(mixId: theme.id, title: trimmed);
+      _reloadThemes();
+    }
+  }
+
+  Future<void> _deleteCustomMix(SleepThemeContent theme) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1C2236),
+        title: const Text('믹스 삭제', style: TextStyle(color: Colors.white)),
+        content: Text('${theme.title} 믹스를 삭제하시겠습니까?',
+            style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('취소', style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('삭제',
+                style:
+                    TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await _sleepLabService.deleteCustomMix(theme.id);
+      _reloadThemes();
+    }
+  }
+
   Future<void> _playPreview(SleepThemeContent theme) async {
     if (theme.audioAsset.isEmpty) return;
 
@@ -2153,7 +2622,8 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
     try {
       await _previewPlayer.play(AssetSource(assetPath), volume: 0.88);
       if (theme.previewSeconds > 0) {
-        _previewStopTimer = Timer(Duration(seconds: theme.previewSeconds), () async {
+        _previewStopTimer =
+            Timer(Duration(seconds: theme.previewSeconds), () async {
           await _previewPlayer.stop();
           if (mounted) {
             setState(() {
@@ -2192,8 +2662,10 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
             indicatorColor: Colors.transparent,
             dividerColor: Colors.transparent,
             tabAlignment: TabAlignment.start,
-            labelStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            unselectedLabelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
+            labelStyle:
+                const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            unselectedLabelStyle:
+                const TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
             tabs: const [
               Tab(text: '소리'),
               Tab(text: '음악'),
@@ -2205,15 +2677,24 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
         body: FutureBuilder<List<SleepThemeContent>>(
           future: _themesFuture,
           builder: (context, snapshot) {
-            if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+            if (!snapshot.hasData)
+              return const Center(child: CircularProgressIndicator());
             final themes = snapshot.data!;
-            
-            final soundThemes = themes.where((t) => t.category == 'Sound' || t.category == 'Silent' || t.category.isEmpty).toList();
-            final musicThemes = themes.where((t) => t.category == 'Music').toList();
+
+            final soundThemes = themes
+                .where((t) =>
+                    t.category == 'Sound' ||
+                    t.category == 'Silent' ||
+                    t.category.isEmpty)
+                .toList();
+            final musicThemes =
+                themes.where((t) => t.category == 'Music').toList();
             final mixThemes = themes.where((t) => t.category == 'Mix').toList();
-            final storyThemes = themes.where((t) => t.category == 'Story').toList();
-            
-            if (soundThemes.isEmpty && themes.isNotEmpty) soundThemes.addAll(themes);
+            final storyThemes =
+                themes.where((t) => t.category == 'Story').toList();
+
+            if (soundThemes.isEmpty && themes.isNotEmpty)
+              soundThemes.addAll(themes);
 
             return Column(
               children: [
@@ -2227,12 +2708,15 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
                           height: 56.0,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16.0, vertical: 4.0),
                             child: Row(
-                              children: ['최근', '모두', '비', '자연', '생활', 'ASMR'].map((cat) {
+                              children: ['최근', '모두', '비', '자연', '생활', 'ASMR']
+                                  .map((cat) {
                                 final isSelected = cat == _selectedCategory;
                                 return GestureDetector(
-                                  onTap: () => setState(() => _selectedCategory = cat),
+                                  onTap: () =>
+                                      setState(() => _selectedCategory = cat),
                                   child: Padding(
                                     padding: const EdgeInsets.only(right: 24),
                                     child: Column(
@@ -2241,9 +2725,13 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
                                         Text(
                                           cat,
                                           style: TextStyle(
-                                            color: isSelected ? Colors.white : Colors.white54,
+                                            color: isSelected
+                                                ? Colors.white
+                                                : Colors.white54,
                                             fontSize: 16,
-                                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
                                           ),
                                         ),
                                         const SizedBox(height: 4),
@@ -2269,7 +2757,7 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
                     children: [
                       _buildGrid(soundThemes),
                       _buildGrid(musicThemes),
-                      _buildMixTab(),
+                      _buildGrid(mixThemes),
                       _buildGrid(storyThemes),
                     ],
                   ),
@@ -2282,120 +2770,22 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
     );
   }
 
-  Widget _buildMixTab() {
-    // 혼합(Mix) 탭 UI (음악+효과음 선택)
-    // 두번째 이미지처럼 아이콘 기반 UI를 구현합니다.
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 16),
-          const Text(
-            '효과음 믹스 추가',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 24),
-          Expanded(
-            child: GridView.count(
-              crossAxisCount: 3,
-              mainAxisSpacing: 24,
-              crossAxisSpacing: 16,
-              children: [
-                _buildMixIconItem(Icons.nightlight_round, '꿈', true),
-                _buildMixIconItem(Icons.water_drop, '보슬비', true),
-                _buildMixIconItem(Icons.eco, '나뭇잎에\n떨어지는 비', false),
-                _buildMixIconItem(Icons.thunderstorm, '호우', false),
-                _buildMixIconItem(Icons.waves, '빗방울', false),
-                _buildMixIconItem(Icons.directions_car, '도시 비', false),
-                _buildMixIconItem(Icons.cloud_queue, '뇌우', false),
-                _buildMixIconItem(Icons.directions_walk, '빗속을\n거닐다', false),
-                _buildMixIconItem(Icons.window, '창문에\n떨어지는 비', false),
-              ],
-            ),
-          ),
-          SafeArea(
-            child: Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(bottom: 16),
-              child: ElevatedButton(
-                onPressed: () {
-                  // 임시 완료 처리
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                ),
-                child: const Text('완료', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMixIconItem(IconData icon, String label, bool isSelected) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: isSelected ? const Color(0xFF3157F2) : Colors.white.withOpacity(0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: Colors.white, size: 28),
-            ),
-            if (isSelected)
-              Positioned(
-                top: 0,
-                right: -4,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(
-                    color: Colors.orange,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 12),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white70, fontSize: 12),
-          maxLines: 2,
-        ),
-      ],
-    );
-  }
-
   Widget _buildGrid(List<SleepThemeContent> themes) {
     // 실제 앱에서는 _selectedCategory 에 따라 themes 를 필터링해야 함
-    
+
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 16,
         mainAxisSpacing: 24,
-        childAspectRatio: 0.85,
+        childAspectRatio: 0.78,
       ),
       itemCount: themes.length,
       itemBuilder: (context, index) {
         final theme = themes[index];
         final isPlaying = _playingThemeId == theme.id;
-        
+
         return GestureDetector(
           onTap: () async {
             // 선택 시 상세 믹스 화면으로 이동
@@ -2413,54 +2803,77 @@ class _FullScreenThemePickerState extends ConsumerState<FullScreenThemePicker> w
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Stack(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        image: DecorationImage(
-                          image: AssetImage(theme.imageAsset),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: Container(
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: Stack(
+                    children: [
+                      Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.black.withOpacity(0.4),
-                            ],
+                          image: DecorationImage(
+                            image: AssetImage(theme.imageAsset),
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                    ),
-                    // 미리듣기 버튼
-                    Positioned(
-                      bottom: 10,
-                      right: 10,
-                      child: GestureDetector(
-                        onTap: () => _playPreview(theme),
+                      Positioned.fill(
                         child: Container(
-                          width: 36,
-                          height: 36,
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.5),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 20,
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withOpacity(0.4),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                      if (theme.id.startsWith('custom_mix_'))
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: GestureDetector(
+                            onTap: () => _showCustomMixOptions(theme),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.55),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.more_vert_rounded,
+                                  color: Colors.white, size: 20),
+                            ),
+                          ),
+                        ),
+                      // 미리듣기 버튼
+                      Positioned(
+                        bottom: 10,
+                        right: 10,
+                        child: GestureDetector(
+                          onTap: () => _playPreview(theme),
+                          child: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: Colors.black.withOpacity(0.5),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 12),

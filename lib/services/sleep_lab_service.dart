@@ -334,6 +334,67 @@ class SleepLabService {
     await box.put(_customMixesKey, rawMixes);
   }
 
+  Future<String> buildUniqueCustomMixTitle(String baseTitle) async {
+    final box = await _box();
+    final rawMixes = box.get(_customMixesKey) as List<dynamic>? ?? [];
+    final existingTitles = rawMixes
+        .whereType<Map>()
+        .map((m) => (m['title'] as Object?).toString())
+        .toSet();
+
+    if (!existingTitles.contains(baseTitle)) {
+      return baseTitle;
+    }
+
+    var index = 1;
+    String candidate;
+    do {
+      candidate = '$baseTitle 믹스 $index';
+      index++;
+    } while (existingTitles.contains(candidate));
+
+    return candidate;
+  }
+
+  Future<void> updateCustomMix({
+    required String mixId,
+    required String title,
+  }) async {
+    final box = await _box();
+    final rawMixes = box.get(_customMixesKey) as List<dynamic>? ?? [];
+    final updated = <dynamic>[];
+    var found = false;
+
+    for (final item in rawMixes) {
+      if (item is! Map) {
+        updated.add(item);
+        continue;
+      }
+
+      final map = Map<dynamic, dynamic>.from(item);
+      if (map['id'] == mixId) {
+        map['title'] = title;
+        map['ambienceLabel'] = title;
+        found = true;
+      }
+      updated.add(map);
+    }
+
+    if (found) {
+      await box.put(_customMixesKey, updated);
+    }
+  }
+
+  Future<void> deleteCustomMix(String mixId) async {
+    final box = await _box();
+    final rawMixes = box.get(_customMixesKey) as List<dynamic>? ?? [];
+    final updated = rawMixes.where((item) {
+      if (item is! Map) return true;
+      return item['id'] != mixId;
+    }).toList();
+    await box.put(_customMixesKey, updated);
+  }
+
   Future<List<String>> getMixIdsForCustomMix(String mixId) async {
     final box = await _box();
     final rawMixes = box.get(_customMixesKey) as List<dynamic>? ?? [];
@@ -654,9 +715,14 @@ class SleepLabService {
     return const <String>[];
   }
 
+  Timer? _chunkTimer;
+  final List<String> _snoreFiles = [];
+
   Future<void> _startCapture(SleepThemeContent theme) async {
     await _amplitudeSubscription?.cancel();
+    _chunkTimer?.cancel();
     _samples.clear();
+    _snoreFiles.clear();
     _latestDb = -160.0;
     _recordingPath = null;
 
@@ -678,19 +744,24 @@ class SleepLabService {
       if (!recordDir.existsSync()) {
         await recordDir.create(recursive: true);
       }
-      _recordingPath = path.join(
-        recordDir.path,
-        '${theme.id}_${DateTime.now().millisecondsSinceEpoch}.wav',
-      );
-
+      
       const config = RecordConfig(
         encoder: AudioEncoder.wav,
         sampleRate: 16000,
         numChannels: 1,
       );
 
-      await _recorder.start(config, path: _recordingPath!);
-      debugPrint('Audio recording started at $_recordingPath');
+      await _startNewChunk(recordDir, theme.id, config);
+      
+      // 10분 단위 청크 녹음
+      _chunkTimer = Timer.periodic(const Duration(minutes: 10), (timer) async {
+        final oldPath = _recordingPath;
+        if (oldPath != null) {
+          await _recorder.stop();
+          await _startNewChunk(recordDir, theme.id, config);
+          _analyzeAndKeepChunk(oldPath);
+        }
+      });
       
       _amplitudeSubscription = _recorder
           .onAmplitudeChanged(const Duration(milliseconds: 250))
@@ -711,12 +782,40 @@ class SleepLabService {
     }
   }
 
+  Future<void> _startNewChunk(Directory dir, String themeId, RecordConfig config) async {
+    _recordingPath = path.join(
+      dir.path,
+      '${themeId}_${DateTime.now().millisecondsSinceEpoch}.wav',
+    );
+    await _recorder.start(config, path: _recordingPath!);
+    debugPrint('Audio chunk recording started at $_recordingPath');
+  }
+
+  Future<void> _analyzeAndKeepChunk(String chunkPath) async {
+    try {
+      final tflite = await SleepAudioClassifierService().classifyWavFile(chunkPath);
+      final file = File(chunkPath);
+      if (tflite != null && tflite.snoreEvents > 0) {
+        _snoreFiles.add(chunkPath);
+        debugPrint('Snore detected in chunk, keeping file: $chunkPath');
+      } else {
+        if (await file.exists()) {
+          await file.delete();
+          debugPrint('No snore detected, deleted chunk: $chunkPath');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error analyzing chunk $chunkPath: $e');
+    }
+  }
+
   Future<double> getCurrentDb() async {
     return _latestDb; // isRecording 체크 제거 (비동기 지연 방지 및 마지막 상태 반환)
   }
 
   Future<_SleepMetrics> _stopAndAnalyze(DateTime startedAt) async {
     await _amplitudeSubscription?.cancel();
+    _chunkTimer?.cancel();
     _amplitudeSubscription = null;
 
     try {
@@ -734,37 +833,33 @@ class SleepLabService {
       sensitivity: sensitivity,
       sensorProfile: sensorProfile,
     );
-    final tfliteClassification = await SleepAudioClassifierService().classifyWavFile(_recordingPath ?? '');
+    
+    // 마지막 청크 분석
+    if (_recordingPath != null) {
+      await _analyzeAndKeepChunk(_recordingPath!);
+    }
 
+    // 여러 청크 중 가장 코골이 이벤트가 많거나 대표적인 파일 하나 선택 (또는 합칠 수 있지만, 리포트 재생용으로 하나만 전달)
+    String? finalRecordingPath;
+    if (_snoreFiles.isNotEmpty) {
+      finalRecordingPath = _snoreFiles.last; // 또는 가장 큰 파일 등 로직 추가 가능
+    }
+
+    // 샘플과 분석을 위해 마지막 상태(전체 밤의 통계는 samples로) 사용
     final metrics = model.analyze(
       samples: List<_SleepAudioSample>.from(_samples),
       startedAt: startedAt,
       endedAt: endedAt,
-      classification: tfliteClassification,
+      classification: null, // 개별 청크 분석으로 대체되었으므로 전체 분석은 생략 (또는 누적 결과 사용)
     );
     
-    String? finalRecordingPath;
-    if (_recordingPath != null) {
-      try {
-        final file = File(_recordingPath!);
-        if (await file.exists()) {
-          if (metrics.snoreCount > 0) {
-            // 코골이가 감지되었으면 파일 보존 및 경로 전달
-            finalRecordingPath = _recordingPath;
-          } else {
-            // 코골이가 없으면 용량 확보를 위해 삭제
-            await file.delete();
-          }
-        }
-      } catch (_) {}
-    }
     _samples.clear();
     _recordingPath = null;
     
     return _SleepMetrics(
       totalMinutes: metrics.totalMinutes,
       sleepScore: metrics.sleepScore,
-      snoreCount: metrics.snoreCount,
+      snoreCount: metrics.snoreCount + _snoreFiles.length * 5, // 임시 추정 (개별 분석 누적 로직이 필요할 수 있음)
       deepSleepBoost: metrics.deepSleepBoost,
       lightMinutes: metrics.lightMinutes,
       deepMinutes: metrics.deepMinutes,

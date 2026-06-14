@@ -32,7 +32,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBindingObserver {
+class _SettingsScreenState extends ConsumerState<SettingsScreen>
+    with WidgetsBindingObserver {
   String _appVersion = '';
   String _microphoneSensitivity = '표준';
   String _sensorProfile = '마이크 중심';
@@ -87,190 +88,221 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        body: ListTileTheme(
-          data: const ListTileThemeData(
-            dense: true,
-            visualDensity: VisualDensity(horizontal: 0, vertical: -1),
-          ),
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              _buildSectionHeader('수면 연구', isFirst: true),
-              ListTile(
-                leading: const Icon(Icons.mic_none_rounded),
-                title: const Text('마이크 감도'),
-                subtitle: Text('현재 설정: $_microphoneSensitivity'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () => _showMicrophoneSensitivitySheet(context),
-              ),
-              ListTile(
-                leading: const Icon(Icons.sensors_outlined),
-                title: const Text('수면 분석 센서'),
-                subtitle: Text('현재 설정: $_sensorProfile'),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () => _showSensorModeSheet(context),
-              ),
-              if (Platform.isAndroid) _buildOptimizationTile(context),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Divider(thickness: 1),
-              ),
-              _buildSectionHeader(AppLocalizations.of(context)!.general, isFirst: true),
-            SwitchListTile(
+        body: SafeArea(
+          child: ListTileTheme(
+            data: const ListTileThemeData(
               dense: true,
-              title: Text(AppLocalizations.of(context)!.darkMode),
-              subtitle: Text(AppLocalizations.of(context)!.darkModeDescription),
-              activeColor: primaryColor,
-              value: isDark,
-              onChanged: (value) {
-                ref.read(themeProvider.notifier).toggleTheme(value);
-              },
+              visualDensity: VisualDensity(horizontal: 0, vertical: -1),
             ),
-            ListTile(
-              title: Text(AppLocalizations.of(context)!.language),
-              subtitle: Text(_getLanguageName(context, currentLocale?.languageCode)),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () => _showLanguagePicker(context, ref),
-            ),
-            ListTile(
-              title: Text(AppLocalizations.of(context)!.alarmSettings),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const AlarmSettingsScreen()),
-                );
-              },
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Divider(thickness: 1),
-            ),
-            
-            _buildSectionHeader(AppLocalizations.of(context)!.supportSection, isFirst: false),
-            ListTile(
-              leading: const Icon(Icons.sentiment_satisfied_alt_outlined),
-              title: Text(AppLocalizations.of(context)!.rateApp),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () async {
-                final url = Uri.parse('https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm');
-                if (await canLaunchUrl(url)) {
-                  await launchUrl(url, mode: LaunchMode.externalApplication);
-                }
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.share_outlined),
-              title: Text(AppLocalizations.of(context)!.shareWithFriends),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {
-                Share.share(AppLocalizations.of(context)!.shareAppMessage);
-              },
-            ),
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: Text(
+                    '설정',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? Colors.white : const Color(0xFF0F172A),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+                _buildSectionHeader('수면 연구', isFirst: true),
+                ListTile(
+                  leading: const Icon(Icons.mic_none_rounded),
+                  title: const Text('마이크 감도'),
+                  subtitle: Text('현재 설정: $_microphoneSensitivity'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => _showMicrophoneSensitivitySheet(context),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.sensors_outlined),
+                  title: const Text('수면 분석 센서'),
+                  subtitle: Text('현재 설정: $_sensorProfile'),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => _showSensorModeSheet(context),
+                ),
+                if (Platform.isAndroid) _buildOptimizationTile(context),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Divider(thickness: 1),
+                ),
+                _buildSectionHeader(AppLocalizations.of(context)!.general,
+                    isFirst: true),
+                SwitchListTile(
+                  dense: true,
+                  title: Text(AppLocalizations.of(context)!.darkMode),
+                  subtitle:
+                      Text(AppLocalizations.of(context)!.darkModeDescription),
+                  activeColor: primaryColor,
+                  value: isDark,
+                  onChanged: (value) {
+                    ref.read(themeProvider.notifier).toggleTheme(value);
+                  },
+                ),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.language),
+                  subtitle: Text(
+                      _getLanguageName(context, currentLocale?.languageCode)),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => _showLanguagePicker(context, ref),
+                ),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.alarmSettings),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const AlarmSettingsScreen()),
+                    );
+                  },
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Divider(thickness: 1),
+                ),
 
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Divider(thickness: 1),
-            ),
-            
-            // 광고 배너 추가 (Information 섹션 위)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: AdBannerWidget(),
-            ),
-            
-            _buildSectionHeader(AppLocalizations.of(context)!.information, isFirst: false),
-          ListTile(
-            title: Text(AppLocalizations.of(context)!.notice),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const NoticeScreen()),
-              );
-            },
-          ),
-          ListTile(
-            title: Text(AppLocalizations.of(context)!.faq),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const FAQScreen()),
-              );
-            },
-          ),
-          ListTile(
-            title: Text(AppLocalizations.of(context)!.support),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => SupportScreen(
-                    title: AppLocalizations.of(context)!.support,
-                    description: AppLocalizations.of(context)!.feedbackDescription,
-                  ),
-                ),
-              );
-            },
-          ),
-          ListTile(
-            title: Text(AppLocalizations.of(context)!.policy),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PolicyScreen(
-                    title: AppLocalizations.of(context)!.policy,
-                    content: AppLocalizations.of(context)!.privacyPolicy,
-                  ),
-                ),
-              );
-            },
-          ),
-          FutureBuilder<bool>(
-            future: AdService.isPrivacyOptionsRequired(), // GDPR 대상 여부 확인
-            builder: (context, snapshot) {
-              if (snapshot.data == true) {
-                return ListTile(
-                  title: Text(AppLocalizations.of(context)!.privacySettings),
+                _buildSectionHeader(
+                    AppLocalizations.of(context)!.supportSection,
+                    isFirst: false),
+                ListTile(
+                  leading: const Icon(Icons.sentiment_satisfied_alt_outlined),
+                  title: Text(AppLocalizations.of(context)!.rateApp),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                   onTap: () async {
-                    await AdService.showPrivacyOptionsForm((error) {
-                      if (error != null) {
-                        debugPrint('Privacy options form error: ${error.errorCode} - ${error.message}');
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(AppLocalizations.of(context)!.adLoadError)),
-                        );
-                      }
-                    });
+                    final url = Uri.parse(
+                        'https://play.google.com/store/apps/details?id=com.seriessnap.SleepLabAlarm');
+                    if (await canLaunchUrl(url)) {
+                      await launchUrl(url,
+                          mode: LaunchMode.externalApplication);
+                    }
                   },
-                );
-              }
-              return const SizedBox.shrink(); // 대상이 아니면 버튼 숨김
-            },
-          ),
-          // 설정 화면 하단 네이티브 광고 - Removed and moved to bottom of MainScreen
-          
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 32, 16, 8),
-            child: Text(
-              AppLocalizations.of(context)!.version(_appVersion.isEmpty ? "1.0.0" : _appVersion),
-              style: TextStyle(
-                fontSize: 14,
-                color: isDark ? Colors.grey[500] : Colors.grey[600],
-              ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.share_outlined),
+                  title: Text(AppLocalizations.of(context)!.shareWithFriends),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Share.share(AppLocalizations.of(context)!.shareAppMessage);
+                  },
+                ),
+
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Divider(thickness: 1),
+                ),
+
+                // 광고 배너 추가 (Information 섹션 위)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: AdBannerWidget(),
+                ),
+
+                _buildSectionHeader(AppLocalizations.of(context)!.information,
+                    isFirst: false),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.notice),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const NoticeScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.faq),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const FAQScreen()),
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.support),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SupportScreen(
+                          title: AppLocalizations.of(context)!.support,
+                          description:
+                              AppLocalizations.of(context)!.feedbackDescription,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  title: Text(AppLocalizations.of(context)!.policy),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PolicyScreen(
+                          title: AppLocalizations.of(context)!.policy,
+                          content: AppLocalizations.of(context)!.privacyPolicy,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                FutureBuilder<bool>(
+                  future: AdService.isPrivacyOptionsRequired(), // GDPR 대상 여부 확인
+                  builder: (context, snapshot) {
+                    if (snapshot.data == true) {
+                      return ListTile(
+                        title:
+                            Text(AppLocalizations.of(context)!.privacySettings),
+                        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                        onTap: () async {
+                          await AdService.showPrivacyOptionsForm((error) {
+                            if (error != null) {
+                              debugPrint(
+                                  'Privacy options form error: ${error.errorCode} - ${error.message}');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text(AppLocalizations.of(context)!
+                                        .adLoadError)),
+                              );
+                            }
+                          });
+                        },
+                      );
+                    }
+                    return const SizedBox.shrink(); // 대상이 아니면 버튼 숨김
+                  },
+                ),
+                // 설정 화면 하단 네이티브 광고 - Removed and moved to bottom of MainScreen
+
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 32, 16, 8),
+                  child: Text(
+                    AppLocalizations.of(context)!
+                        .version(_appVersion.isEmpty ? "1.0.0" : _appVersion),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: isDark ? Colors.grey[500] : Colors.grey[600],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 100), // 120 -> 100 축소
+              ],
             ),
           ),
-          const SizedBox(height: 100), // 120 -> 100 축소
-        ],
+        ),
       ),
-    ),
-  ),
-);
-}
+    );
+  }
 
   String _getLanguageName(BuildContext context, String? languageCode) {
     final l10n = AppLocalizations.of(context)!;
@@ -338,27 +370,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
                 child: Text(
                   l10n.language,
                   style: TextStyle(
-                    fontSize: 18, 
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: isDark ? Colors.white : Colors.black,
                   ),
                 ),
               ),
-              Divider(height: 1, color: isDark ? Colors.white10 : Colors.black12),
+              Divider(
+                  height: 1, color: isDark ? Colors.white10 : Colors.black12),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    _buildLanguageTile(context, ref, 'ko', l10n.languageKorean, currentLocale?.languageCode == 'ko'),
-                    _buildLanguageTile(context, ref, 'en', l10n.languageEnglish, currentLocale?.languageCode == 'en'),
-                    _buildLanguageTile(context, ref, 'ja', l10n.languageJapanese, currentLocale?.languageCode == 'ja'),
-                    _buildLanguageTile(context, ref, 'zh', l10n.languageChinese, currentLocale?.languageCode == 'zh'),
-                    _buildLanguageTile(context, ref, 'ru', l10n.languageRussian, currentLocale?.languageCode == 'ru'),
-                    _buildLanguageTile(context, ref, 'hi', l10n.languageHindi, currentLocale?.languageCode == 'hi'),
-                    _buildLanguageTile(context, ref, 'es', l10n.languageSpanish, currentLocale?.languageCode == 'es'),
-                    _buildLanguageTile(context, ref, 'fr', l10n.languageFrench, currentLocale?.languageCode == 'fr'),
-                    _buildLanguageTile(context, ref, 'de', l10n.languageGerman, currentLocale?.languageCode == 'de'),
-                    _buildLanguageTile(context, ref, 'th', l10n.languageThai, currentLocale?.languageCode == 'th'),
+                    _buildLanguageTile(context, ref, 'ko', l10n.languageKorean,
+                        currentLocale?.languageCode == 'ko'),
+                    _buildLanguageTile(context, ref, 'en', l10n.languageEnglish,
+                        currentLocale?.languageCode == 'en'),
+                    _buildLanguageTile(
+                        context,
+                        ref,
+                        'ja',
+                        l10n.languageJapanese,
+                        currentLocale?.languageCode == 'ja'),
+                    _buildLanguageTile(context, ref, 'zh', l10n.languageChinese,
+                        currentLocale?.languageCode == 'zh'),
+                    _buildLanguageTile(context, ref, 'ru', l10n.languageRussian,
+                        currentLocale?.languageCode == 'ru'),
+                    _buildLanguageTile(context, ref, 'hi', l10n.languageHindi,
+                        currentLocale?.languageCode == 'hi'),
+                    _buildLanguageTile(context, ref, 'es', l10n.languageSpanish,
+                        currentLocale?.languageCode == 'es'),
+                    _buildLanguageTile(context, ref, 'fr', l10n.languageFrench,
+                        currentLocale?.languageCode == 'fr'),
+                    _buildLanguageTile(context, ref, 'de', l10n.languageGerman,
+                        currentLocale?.languageCode == 'de'),
+                    _buildLanguageTile(context, ref, 'th', l10n.languageThai,
+                        currentLocale?.languageCode == 'th'),
                   ],
                 ),
               ),
@@ -382,7 +429,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 12),
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.bottom + 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -452,7 +500,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
             color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           ),
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom + 12),
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.bottom + 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -531,11 +580,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
     }
   }
 
-  Widget _buildLanguageTile(BuildContext context, WidgetRef ref, String code, String name, bool isSelected) {
+  Widget _buildLanguageTile(BuildContext context, WidgetRef ref, String code,
+      String name, bool isSelected) {
     final themeState = ref.watch(themeProvider);
     final isDark = themeState.themeMode == ThemeMode.dark;
     final primaryColor = themeState.primaryColor;
-    
+
     return ListTile(
       title: Text(
         name,
@@ -544,46 +594,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
       ),
-      trailing: isSelected ? Icon(Icons.check_circle_rounded, color: primaryColor) : null,
+      trailing: isSelected
+          ? Icon(Icons.check_circle_rounded, color: primaryColor)
+          : null,
       onTap: () async {
-      await ref.read(localeProvider.notifier).setLocale(code);
-      
-      // 1. 운세 알림 재스케줄링
-      await NotificationService().scheduleDefaultFortuneNotifications();
-      
-      // 2. 루틴 알림 재스케줄링
-      await RoutineAlarmService.scheduleDailyReminders();
-      
-      // 3. 영양제 알림 재스케줄링
-      try {
-        final supplementBox = await Hive.openBox<SupplementSettings>('supplement_settings');
-        final supplementSettings = supplementBox.get('settings');
-        if (supplementSettings != null && supplementSettings.isAlarmEnabled) {
-          await SupplementAlarmService.scheduleAlarms(supplementSettings.reminderTimes);
-        }
-      } catch (e) {
-        debugPrint('[Settings] Supplement reschedule error: $e');
-      }
-      
-      // 4. 물 마시기 알림 재스케줄링
-      try {
-        final waterBox = await Hive.openBox<WaterSettings>('water_settings');
-        final waterSettings = waterBox.get('settings');
-        if (waterSettings != null && waterSettings.isAlarmEnabled) {
-          await WaterAlarmService.scheduleAlarms(waterSettings);
-        }
-      } catch (e) {
-        debugPrint('[Settings] Water reschedule error: $e');
-      }
+        await ref.read(localeProvider.notifier).setLocale(code);
 
-      if (context.mounted) Navigator.pop(context);
-    },
+        // 1. 운세 알림 재스케줄링
+        await NotificationService().scheduleDefaultFortuneNotifications();
+
+        // 2. 루틴 알림 재스케줄링
+        await RoutineAlarmService.scheduleDailyReminders();
+
+        // 3. 영양제 알림 재스케줄링
+        try {
+          final supplementBox =
+              await Hive.openBox<SupplementSettings>('supplement_settings');
+          final supplementSettings = supplementBox.get('settings');
+          if (supplementSettings != null && supplementSettings.isAlarmEnabled) {
+            await SupplementAlarmService.scheduleAlarms(
+                supplementSettings.reminderTimes);
+          }
+        } catch (e) {
+          debugPrint('[Settings] Supplement reschedule error: $e');
+        }
+
+        // 4. 물 마시기 알림 재스케줄링
+        try {
+          final waterBox = await Hive.openBox<WaterSettings>('water_settings');
+          final waterSettings = waterBox.get('settings');
+          if (waterSettings != null && waterSettings.isAlarmEnabled) {
+            await WaterAlarmService.scheduleAlarms(waterSettings);
+          }
+        } catch (e) {
+          debugPrint('[Settings] Water reschedule error: $e');
+        }
+
+        if (context.mounted) Navigator.pop(context);
+      },
     );
   }
 
   Widget _buildSectionHeader(String title, {bool isFirst = false}) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, isFirst ? 8 : 16, 16, 4), // 12->8, 24->16, 8->4 축소
+      padding: EdgeInsets.fromLTRB(
+          16, isFirst ? 8 : 16, 16, 4), // 12->8, 24->16, 8->4 축소
       child: Text(
         title,
         style: const TextStyle(
@@ -604,24 +659,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
         Permission.scheduleExactAlarm.status,
         Permission.systemAlertWindow.status,
       ]).then((statuses) => {
-        Permission.notification: statuses[0],
-        Permission.ignoreBatteryOptimizations: statuses[1],
-        Permission.scheduleExactAlarm: statuses[2],
-        Permission.systemAlertWindow: statuses[3],
-      }),
+            Permission.notification: statuses[0],
+            Permission.ignoreBatteryOptimizations: statuses[1],
+            Permission.scheduleExactAlarm: statuses[2],
+            Permission.systemAlertWindow: statuses[3],
+          }),
       builder: (context, snapshot) {
         final statuses = snapshot.data;
-        final isNotificationGranted = statuses?[Permission.notification]?.isGranted ?? false;
-        final isBatteryOptimized = statuses?[Permission.ignoreBatteryOptimizations]?.isGranted ?? false;
-        final isExactAlarmGranted = statuses?[Permission.scheduleExactAlarm]?.isGranted ?? false;
-        final isSystemAlertGranted = statuses?[Permission.systemAlertWindow]?.isGranted ?? false;
+        final isNotificationGranted =
+            statuses?[Permission.notification]?.isGranted ?? false;
+        final isBatteryOptimized =
+            statuses?[Permission.ignoreBatteryOptimizations]?.isGranted ??
+                false;
+        final isExactAlarmGranted =
+            statuses?[Permission.scheduleExactAlarm]?.isGranted ?? false;
+        final isSystemAlertGranted =
+            statuses?[Permission.systemAlertWindow]?.isGranted ?? false;
 
-        final allGranted = isNotificationGranted && isBatteryOptimized && isExactAlarmGranted && isSystemAlertGranted;
+        final allGranted = isNotificationGranted &&
+            isBatteryOptimized &&
+            isExactAlarmGranted &&
+            isSystemAlertGranted;
 
         return ListTile(
           title: Text(l10n.alarmOptimization),
-          subtitle: Text(allGranted ? l10n.allOptimizationsCompleted : l10n.optimizationNeeded),
-          leading: Icon(Icons.rocket_launch, color: allGranted ? Colors.green : ref.watch(themeProvider).primaryColor),
+          subtitle: Text(allGranted
+              ? l10n.allOptimizationsCompleted
+              : l10n.optimizationNeeded),
+          leading: Icon(Icons.rocket_launch,
+              color: allGranted
+                  ? Colors.green
+                  : ref.watch(themeProvider).primaryColor),
           trailing: const Icon(Icons.arrow_forward_ios, size: 16),
           onTap: () => _showOptimizationBottomSheet(context),
         );
@@ -647,10 +715,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> with WidgetsBin
 
 class _OptimizationBottomSheetContent extends ConsumerStatefulWidget {
   @override
-  ConsumerState<_OptimizationBottomSheetContent> createState() => _OptimizationBottomSheetContentState();
+  ConsumerState<_OptimizationBottomSheetContent> createState() =>
+      _OptimizationBottomSheetContentState();
 }
 
-class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBottomSheetContent> with WidgetsBindingObserver {
+class _OptimizationBottomSheetContentState
+    extends ConsumerState<_OptimizationBottomSheetContent>
+    with WidgetsBindingObserver {
   Map<Permission, PermissionStatus> _statuses = {};
   bool _isLoading = true;
 
@@ -700,7 +771,7 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final primaryColor = ref.watch(themeProvider).primaryColor;
     final l10n = AppLocalizations.of(context)!;
-    
+
     if (_isLoading) {
       return SizedBox(
         height: 300,
@@ -712,11 +783,18 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
       );
     }
 
-    final isNotificationGranted = _statuses[Permission.notification]?.isGranted ?? false;
-    final isBatteryOptimized = _statuses[Permission.ignoreBatteryOptimizations]?.isGranted ?? false;
-    final isExactAlarmGranted = _statuses[Permission.scheduleExactAlarm]?.isGranted ?? false;
-    final isSystemAlertGranted = _statuses[Permission.systemAlertWindow]?.isGranted ?? false;
-    final allGranted = isNotificationGranted && isBatteryOptimized && isExactAlarmGranted && isSystemAlertGranted;
+    final isNotificationGranted =
+        _statuses[Permission.notification]?.isGranted ?? false;
+    final isBatteryOptimized =
+        _statuses[Permission.ignoreBatteryOptimizations]?.isGranted ?? false;
+    final isExactAlarmGranted =
+        _statuses[Permission.scheduleExactAlarm]?.isGranted ?? false;
+    final isSystemAlertGranted =
+        _statuses[Permission.systemAlertWindow]?.isGranted ?? false;
+    final allGranted = isNotificationGranted &&
+        isBatteryOptimized &&
+        isExactAlarmGranted &&
+        isSystemAlertGranted;
 
     // [추가] 저장된 권한 문제 확인
     Widget? permissionWarningBanner;
@@ -731,7 +809,8 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
         ),
         child: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 24),
+            const Icon(Icons.warning_amber_rounded,
+                color: Colors.orange, size: 24),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -777,7 +856,7 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
           Text(
             l10n.optimizationDescription,
             style: TextStyle(
-              fontSize: 14, 
+              fontSize: 14,
               color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
           ),
@@ -850,20 +929,23 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDark ? Colors.green.withOpacity(0.1) : Colors.green[50],
+                color:
+                    isDark ? Colors.green.withOpacity(0.1) : Colors.green[50],
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                      const Icon(Icons.check_circle,
+                          color: Colors.green, size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           l10n.allSettingsCompleted,
                           style: TextStyle(
-                            color: isDark ? Colors.green[300] : Colors.green[700],
+                            color:
+                                isDark ? Colors.green[300] : Colors.green[700],
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
                           ),
@@ -901,17 +983,17 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
       title: Text(
-        title, 
+        title,
         style: TextStyle(
-          fontWeight: FontWeight.bold, 
+          fontWeight: FontWeight.bold,
           fontSize: 16,
           color: isDark ? Colors.white : Colors.black87,
         ),
       ),
       subtitle: Text(
-        description, 
+        description,
         style: TextStyle(
-          fontSize: 12, 
+          fontSize: 12,
           color: isDark ? Colors.grey[500] : Colors.grey,
         ),
       ),
@@ -924,4 +1006,3 @@ class _OptimizationBottomSheetContentState extends ConsumerState<_OptimizationBo
     );
   }
 }
-
